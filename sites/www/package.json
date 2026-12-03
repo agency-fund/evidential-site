@@ -10,10 +10,10 @@
   },
   "devDependencies": {
     "@astrojs/check": "0.9.12",
-    "@astrojs/sitemap": "3.7.4",
+    "@astrojs/sitemap": "3.7.6",
     "@cloudflare/vitest-plugin": "1.9.2",
     "@lhci/cli": "0.16.1",
-    "astro": "7.4.11",
+    "astro": "7.4.13",
     "lighthouse": "13.6.0",
     "linkinator": "8.1.0",
     "playwright": "1.65.1",
