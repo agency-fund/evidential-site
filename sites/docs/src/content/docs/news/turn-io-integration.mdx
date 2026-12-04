@@ -1,0 +1,59 @@
+---
+title: "Turn.io Integration"
+sidebar:
+  order: -20260901
+description: "Run WhatsApp experiments directly inside your Turn.io journeys — no custom API integration required."
+---
+
+_Published 2026-09-01._
+
+We're excited to announce that **Evidential now integrates directly with Turn.io**, so you can run experiments inside
+the WhatsApp journeys you already use to reach people.
+
+## What does it do?
+
+[Turn.io](https://whatsapp.turn.io/) organizes WhatsApp conversations into **journeys**. With the **Evidential Turn.io
+App**, you link each arm of your experiment to a different journey experience, for example one journey that sends a
+reminder as a text message and another that uses a voice note.
+
+When a contact reaches your experiment point in Turn.io, the app asks Evidential which arm they're in and starts the
+matching journey. Returning contacts get the same arm every time.
+
+## Why this matters
+
+- **Test where your program already runs.** Experiment with your WhatsApp content without exporting contact lists or
+  tagging contacts by hand.
+- **No integration to build or maintain.** The app connects Turn.io and Evidential for you, so your team doesn't have to
+  build its own connection to Evidential's API.
+- **Works with A/B tests and bandits.** Run a classic A/B test, or a multi-armed bandit that sends more contacts down
+  the journey that's working best.
+- **Stays in sync.** When you add, rename, or delete journeys in Turn.io, Evidential picks up the change automatically.
+  If a linked journey is deleted, Evidential flags the problem so you can choose a new one.
+
+## How to use it
+
+Connect Turn.io once for your organization:
+
+1. Create a Turn.io API token and add it on Evidential's **Integrations** page.
+2. Download the Evidential Turn.io App from the same page, upload it in Turn.io, and paste in the connection details
+   Evidential gives you.
+
+Then, for each experiment:
+
+1. In your Evidential experiment's **Integration Guide**, choose a journey for each arm.
+2. In the Turn.io journey where contacts enter the experiment, add a step that calls the app with your Evidential
+   experiment's ID.
+3. For a multi-armed bandit that collects results in Turn.io, add a step to each arm journey that sends the contact's
+   result to Evidential.
+
+For step-by-step instructions, see
+[Integrate Evidential with messaging platforms](/guides/integrate-with-messaging-platforms/#turnio).
+
+## What problems can this solve?
+
+- Testing whether a reminder works better as a text, an image, or a voice note.
+- Comparing two versions of a learning or health journey to see which keeps contacts engaged.
+- Finding the best wording or timing for a follow-up message, and sending more contacts to it as results come in.
+
+✨ With the Turn.io integration, you can test your WhatsApp content where your program already runs, and learn what
+works as contacts respond.
