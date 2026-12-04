@@ -94,8 +94,9 @@ running query tests against BigQuery.
 You can create a test dataset on a project you've configured with BigQuery using `xngin-cli`:
 
 ```shell
+# Note: The service account must have permissions to create datasets
 export GOOGLE_APPLICATION_CREDENTIALS=/path/to/service_account.json
-uv run xngin-cli create-testing-dwh --dsn 'bigquery://xngin-development-dc/ds'
+uv run xngin-cli create-testing-dwh --dsn 'bigquery://<your-project>/<your-dataset>'
 ```
 
 The CLI also includes helpers for interacting with the BigQuery API directly (for example,
@@ -104,14 +105,3 @@ The CLI also includes helpers for interacting with the BigQuery API directly (fo
 These CLI commands use Google's
 [Application Default Credentials](https://cloud.google.com/docs/authentication/application-default-credentials). You do
 not need the `gcloud` CLI installed.
-
-:::note
-The GHA service account has permissions to access the GCP project hosting our dev BigQuery dataset.
-To use your own project instead, update the `--dsn` with `<your-project>/<your-dataset>` and point
-`GOOGLE_APPLICATION_CREDENTIALS` at a service account key file with permissions to create datasets
-on that project.
-
-Similarly, to run `task test-integration` against your own project, update
-`XNGIN_DEVDWH_GCP_CREDENTIALS`, as tests create their own temporary datasets in the project the key
-file specifies.
-:::
