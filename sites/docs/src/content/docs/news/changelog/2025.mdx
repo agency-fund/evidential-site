@@ -6,15 +6,40 @@ sidebar:
 description: "Changes to Evidential's app and API in 2025, week by week."
 ---
 
-Changes to Evidential's app and API in 2025, grouped by week (Sunday to Saturday UTC), newest first. Before July 2025 the backend lived in another repository, so earlier entries link only to frontend changes.
+Changes to Evidential's app and API in 2025, grouped by week (Sunday to Saturday UTC), newest first.
+Months with changes relevant to those who run their own Evidential instance also have a
+**Self-hosting** tab.
+
+Prior to [The Agency Fund and IDinsight officially joining forces to co-develop
+Evidential](https://theagencyfund.substack.com/p/evidential-a-new-experiment-engine),
+the backend lived in another repository, so entries prior to July 2025 link only to frontend
+changes.
+
+<Accordion id="icon-legend">
+<AccordionTrigger>Icon Legend</AccordionTrigger>
+<AccordionContent>
+
+| Label                 | Meaning                                                                    |
+| --------------------- | -------------------------------------------------------------------------- |
+| 📣 **New**             | Something you can now do                                                   |
+| No label              | An improvement or other change                                             |
+| ⛔️ **Removed**         | No longer available                                                        |
+| ⚠️ **Deprecated**      | Still works, but will be removed                                           |
+| 🛠️ **Fix**             | Something that didn't work now does                                        |
+| ❗️ **Needs action**    | Self-hosting: change your configuration or processes when you upgrade      |
+| 🔒 **Security**        | Self-hosting: a security fix; upgrade soon                                 |
+| 🎉 **New contributor** | Someone's first merged change                                              |
+
+</AccordionContent>
+</Accordion>
 
 ## December 2025
 
+<Tabs>
+<TabItem label="App & API">
+
 #### Dec 28 – 31, 2025
 
-- `chosen_n` must be 0 or greater ([BE#128](https://github.com/agency-fund/evidential-be/pull/128))
-- Parameter unwrapping applies only to the experiments API ([BE#132](https://github.com/agency-fund/evidential-be/pull/132))
-- ⚠️ **Deprecated:** `FieldDescriptor.extra` ([BE#127](https://github.com/agency-fund/evidential-be/pull/127), [FE#188](https://github.com/agency-fund/evidential-fe/pull/188))
 - 🛠️ **Fix:** Confidence interval text for bandits ([FE#189](https://github.com/agency-fund/evidential-fe/pull/189))
 
 #### Dec 21 – 27, 2025
@@ -24,8 +49,6 @@ Changes to Evidential's app and API in 2025, grouped by week (Sunday to Saturday
 
 #### Dec 14 – 20, 2025
 
-- Monitoring, metrics, and structured logs for snapshot jobs ([BE#122](https://github.com/agency-fund/evidential-be/pull/122), [BE#123](https://github.com/agency-fund/evidential-be/pull/123), [BE#124](https://github.com/agency-fund/evidential-be/pull/124))
-- 🛠️ **Fix:** A Next.js security advisory, by upgrading to 15.3.8 ([FE#187](https://github.com/agency-fund/evidential-fe/pull/187))
 - 🛠️ **Fix:** Filter labels say "greater than or equal" and "on or before", matching how filters work ([FE#186](https://github.com/agency-fund/evidential-fe/pull/186))
 
 #### Dec 7 – 13, 2025
@@ -37,7 +60,21 @@ Changes to Evidential's app and API in 2025, grouped by week (Sunday to Saturday
 - 📣 **New:** Contextual Multi-armed Bandit (CMAB) visualizations ([FE#176](https://github.com/agency-fund/evidential-fe/pull/176), [FE#180](https://github.com/agency-fund/evidential-fe/pull/180), [FE#181](https://github.com/agency-fund/evidential-fe/pull/181))
 - Frequentist forest plots show the absolute difference from the baseline arm ([FE#179](https://github.com/agency-fund/evidential-fe/pull/179), [FE#182](https://github.com/agency-fund/evidential-fe/pull/182))
 
+</TabItem>
+<TabItem label="Self-hosting">
+
+#### Dec 14 – 20, 2025
+
+- 🔒 **Security:** A Next.js advisory, by upgrading to 15.3.8 ([FE#187](https://github.com/agency-fund/evidential-fe/pull/187))
+- Monitoring, metrics, and structured logs for snapshot jobs ([BE#122](https://github.com/agency-fund/evidential-be/pull/122), [BE#123](https://github.com/agency-fund/evidential-be/pull/123), [BE#124](https://github.com/agency-fund/evidential-be/pull/124))
+
+</TabItem>
+</Tabs>
+
 ## November 2025
+
+<Tabs>
+<TabItem label="App & API">
 
 #### Nov 23 – 29, 2025
 
@@ -50,13 +87,12 @@ Changes to Evidential's app and API in 2025, grouped by week (Sunday to Saturday
 - Add API keys from the data sources table, which shows each data source's key count ([FE#170](https://github.com/agency-fund/evidential-fe/pull/170))
 - Deleting an important item requires typing "delete" to confirm ([FE#171](https://github.com/agency-fund/evidential-fe/pull/171), [FE#174](https://github.com/agency-fund/evidential-fe/pull/174))
 - OpenAPI specs include the current server URL ([BE#114](https://github.com/agency-fund/evidential-be/pull/114))
-- ⛔️ **Removed:** Deprecated `experiment_id` from `BaseDesignSpec` ([BE#108](https://github.com/agency-fund/evidential-be/pull/108), [FE#169](https://github.com/agency-fund/evidential-fe/pull/169))
+- ⛔️ **Removed:** `design_spec.experiment_id` in experiment responses; use the top-level `experiment_id` ([BE#108](https://github.com/agency-fund/evidential-be/pull/108), [FE#169](https://github.com/agency-fund/evidential-fe/pull/169))
 - 🛠️ **Fix:** The participant types section was missing from the data source page ([FE#175](https://github.com/agency-fund/evidential-fe/pull/175))
 
 #### Nov 9 – 15, 2025
 
 - 📣 **New:** Analysis charts for Multi-armed Bandit (MAB) experiments, with credible intervals and tooltips ([BE#105](https://github.com/agency-fund/evidential-be/pull/105), [FE#161](https://github.com/agency-fund/evidential-fe/pull/161), [FE#162](https://github.com/agency-fund/evidential-fe/pull/162), [FE#168](https://github.com/agency-fund/evidential-fe/pull/168))
-- Faster server startup, on Astral's Python base images ([BE#101](https://github.com/agency-fund/evidential-be/pull/101))
 - Robust standard errors in frequentist analysis ([BE#104](https://github.com/agency-fund/evidential-be/pull/104))
 - Confidence intervals on the experiment timeseries plot are larger and clickable ([FE#167](https://github.com/agency-fund/evidential-fe/pull/167))
 - 🛠️ **Fix:** Analysis errors when an arm or metric has no data ([BE#106](https://github.com/agency-fund/evidential-be/pull/106), [FE#166](https://github.com/agency-fund/evidential-fe/pull/166))
@@ -66,10 +102,26 @@ Changes to Evidential's app and API in 2025, grouped by week (Sunday to Saturday
 
 - 📣 **New:** Make a secondary metric primary when selecting metrics ([FE#158](https://github.com/agency-fund/evidential-fe/pull/158))
 - 📣 **New:** Server-side filtering of participants for Online A/B assignment requests ([BE#92](https://github.com/agency-fund/evidential-be/pull/92), [FE#160](https://github.com/agency-fund/evidential-fe/pull/160))
-- Structured logs that work with Sentry ([BE#93](https://github.com/agency-fund/evidential-be/pull/93), [BE#100](https://github.com/agency-fund/evidential-be/pull/100))
 - Experiment analysis shows the latest snapshot by default instead of a live request ([FE#159](https://github.com/agency-fund/evidential-fe/pull/159))
 
+</TabItem>
+<TabItem label="Self-hosting">
+
+#### Nov 9 – 15, 2025
+
+- Faster server startup, on Astral's Python base images ([BE#101](https://github.com/agency-fund/evidential-be/pull/101))
+
+#### Nov 2 – 8, 2025
+
+- Structured logs that work with Sentry ([BE#93](https://github.com/agency-fund/evidential-be/pull/93), [BE#100](https://github.com/agency-fund/evidential-be/pull/100))
+
+</TabItem>
+</Tabs>
+
 ## October 2025
+
+<Tabs>
+<TabItem label="App & API">
 
 #### Oct 26 – 31, 2025
 
@@ -78,9 +130,7 @@ Changes to Evidential's app and API in 2025, grouped by week (Sunday to Saturday
 #### Oct 19 – 25, 2025
 
 - 📣 **New:** [Experiment results history](/news/experiment-results-history/), a timeseries of past snapshots for A/B experiments ([FE#153](https://github.com/agency-fund/evidential-fe/pull/153), [FE#154](https://github.com/agency-fund/evidential-fe/pull/154), [FE#155](https://github.com/agency-fund/evidential-fe/pull/155))
-- Evidential logo in the header and login page, plus app icons ([FE#150](https://github.com/agency-fund/evidential-fe/pull/150), [FE#152](https://github.com/agency-fund/evidential-fe/pull/152), [FE#156](https://github.com/agency-fund/evidential-fe/pull/156))
 - Faster Contextual Multi-armed Bandit (CMAB) queries ([BE#90](https://github.com/agency-fund/evidential-be/pull/90))
-- Continuous profiling in Sentry ([BE#85](https://github.com/agency-fund/evidential-be/pull/85), [BE#88](https://github.com/agency-fund/evidential-be/pull/88), [BE#89](https://github.com/agency-fund/evidential-be/pull/89))
 
 #### Oct 12 – 18, 2025
 
@@ -97,7 +147,20 @@ Changes to Evidential's app and API in 2025, grouped by week (Sunday to Saturday
 - 📣 **New:** Edit an experiment's name, dates, design doc, hypothesis, and arms in place ([BE#67](https://github.com/agency-fund/evidential-be/pull/67), [BE#72](https://github.com/agency-fund/evidential-be/pull/72), [FE#144](https://github.com/agency-fund/evidential-fe/pull/144), [FE#146](https://github.com/agency-fund/evidential-fe/pull/146))
 - 🛠️ **Fix:** Invalid design URLs are rejected when updating an experiment ([BE#81](https://github.com/agency-fund/evidential-be/pull/81))
 
+</TabItem>
+<TabItem label="Self-hosting">
+
+#### Oct 19 – 25, 2025
+
+- Continuous profiling in Sentry ([BE#85](https://github.com/agency-fund/evidential-be/pull/85), [BE#88](https://github.com/agency-fund/evidential-be/pull/88), [BE#89](https://github.com/agency-fund/evidential-be/pull/89))
+
+</TabItem>
+</Tabs>
+
 ## September 2025
+
+<Tabs>
+<TabItem label="App & API">
 
 #### Sep 28 – 30, 2025
 
@@ -131,10 +194,16 @@ Changes to Evidential's app and API in 2025, grouped by week (Sunday to Saturday
 - 📣 **New:** Choose stratification fields when designing an experiment ([FE#119](https://github.com/agency-fund/evidential-fe/pull/119))
 - 📣 **New:** Filter fields in the participant type editor by name or description ([FE#127](https://github.com/agency-fund/evidential-fe/pull/127))
 - 📣 **New:** Download CSV button on the experiment details page ([FE#128](https://github.com/agency-fund/evidential-fe/pull/128))
-- `experiment_id` moved out of design specs into the experiment config ([BE#47](https://github.com/agency-fund/evidential-be/pull/47), [FE#126](https://github.com/agency-fund/evidential-fe/pull/126))
 - Navigation menu always shows the Experiments link ([FE#129](https://github.com/agency-fund/evidential-fe/pull/129))
+- ⚠️ **Deprecated:** `design_spec.experiment_id` in experiment responses, in favor of a new top-level `experiment_id` ([BE#47](https://github.com/agency-fund/evidential-be/pull/47), [FE#126](https://github.com/agency-fund/evidential-fe/pull/126))
+
+</TabItem>
+</Tabs>
 
 ## August 2025
+
+<Tabs>
+<TabItem label="App & API">
 
 #### Aug 24 – 30, 2025
 
@@ -162,7 +231,13 @@ Changes to Evidential's app and API in 2025, grouped by week (Sunday to Saturday
 - Preassigned A/B experiments reject duplicate participant IDs ([BE#37](https://github.com/agency-fund/evidential-be/pull/37))
 - 🎉 **New contributor:** [@yashpatil641](https://github.com/yashpatil641) made their first contribution in [BE#37](https://github.com/agency-fund/evidential-be/pull/37)
 
+</TabItem>
+</Tabs>
+
 ## July 2025
+
+<Tabs>
+<TabItem label="App & API">
 
 #### Jul 27 – 31, 2025
 
@@ -170,11 +245,7 @@ Changes to Evidential's app and API in 2025, grouped by week (Sunday to Saturday
 
 #### Jul 20 – 26, 2025
 
-- Credentials are encrypted at rest ([BE#12](https://github.com/agency-fund/evidential-be/pull/12))
 - New organizations get a default data source with no data warehouse ([BE#20](https://github.com/agency-fund/evidential-be/pull/20))
-- Consistent deletes in the admin API, with data source deletes under the organization ([BE#17](https://github.com/agency-fund/evidential-be/pull/17), [FE#112](https://github.com/agency-fund/evidential-fe/pull/112))
-- ⛔️ **Removed:** Fetching remote settings files ([BE#23](https://github.com/agency-fund/evidential-be/pull/23))
-- 🛠️ **Fix:** `xngin-cli add-user` works again ([BE#22](https://github.com/agency-fund/evidential-be/pull/22))
 
 #### Jul 13 – 19, 2025
 
@@ -185,7 +256,22 @@ Changes to Evidential's app and API in 2025, grouped by week (Sunday to Saturday
 - 📣 **New:** Choose which webhooks apply to an experiment during design ([FE#101](https://github.com/agency-fund/evidential-fe/pull/101))
 - Simpler defaults when creating an experiment, with the first arm labeled control ([FE#105](https://github.com/agency-fund/evidential-fe/pull/105))
 
+</TabItem>
+<TabItem label="Self-hosting">
+
+#### Jul 20 – 26, 2025
+
+- 📣 **New:** Encrypt credentials at rest, configured with `XNGIN_SECRETS_*` settings ([BE#12](https://github.com/agency-fund/evidential-be/pull/12))
+- ⛔️ **Removed:** Fetching remote settings files ([BE#23](https://github.com/agency-fund/evidential-be/pull/23))
+- 🛠️ **Fix:** `xngin-cli add-user` works again ([BE#22](https://github.com/agency-fund/evidential-be/pull/22))
+
+</TabItem>
+</Tabs>
+
 ## June 2025
+
+<Tabs>
+<TabItem label="App & API">
 
 #### Jun 22 – 28, 2025
 
@@ -202,7 +288,13 @@ Changes to Evidential's app and API in 2025, grouped by week (Sunday to Saturday
 
 - Participant types are created and edited on their own pages ([FE#94](https://github.com/agency-fund/evidential-fe/pull/94))
 
+</TabItem>
+</Tabs>
+
 ## May 2025
+
+<Tabs>
+<TabItem label="App & API">
 
 #### May 25 – 31, 2025
 
@@ -210,14 +302,14 @@ Changes to Evidential's app and API in 2025, grouped by week (Sunday to Saturday
 
 #### May 18 – 24, 2025
 
-- Updated experiments page layout ([FE#87](https://github.com/agency-fund/evidential-fe/pull/87))
 - Choose the data source when creating an experiment, not on the experiments list ([FE#89](https://github.com/agency-fund/evidential-fe/pull/89))
 - Long text collapses, and dates use your locale ([FE#79](https://github.com/agency-fund/evidential-fe/pull/79), [FE#88](https://github.com/agency-fund/evidential-fe/pull/88))
+- Updated experiments page layout ([FE#87](https://github.com/agency-fund/evidential-fe/pull/87))
 
 #### May 11 – 17, 2025
 
-- Consistent URLs for experiments and participants ([FE#77](https://github.com/agency-fund/evidential-fe/pull/77))
 - The experiments list shows only committed experiments ([FE#82](https://github.com/agency-fund/evidential-fe/pull/82))
+- Consistent URLs for organization, data source, experiment, and participant type pages ([FE#77](https://github.com/agency-fund/evidential-fe/pull/77))
 - ⛔️ **Removed:** Peeking at experiments from the experiment list ([FE#86](https://github.com/agency-fund/evidential-fe/pull/86))
 
 #### May 4 – 10, 2025
@@ -228,8 +320,8 @@ Changes to Evidential's app and API in 2025, grouped by week (Sunday to Saturday
 - The experiment list shows experiment type badges again ([FE#65](https://github.com/agency-fund/evidential-fe/pull/65))
 - Participant type name defaults to the selected table name ([FE#67](https://github.com/agency-fund/evidential-fe/pull/67))
 - Experiment page links to its participant type ([FE#72](https://github.com/agency-fund/evidential-fe/pull/72))
-- The app says Evidential instead of Xngin ([FE#62](https://github.com/agency-fund/evidential-fe/pull/62))
 - Clearer error when a metric has zero standard deviation ([FE#57](https://github.com/agency-fund/evidential-fe/pull/57))
+- The app says Evidential instead of Xngin ([FE#62](https://github.com/agency-fund/evidential-fe/pull/62))
 - 🛠️ **Fix:** Arm analyses with no valid statistical test show empty values instead of failing ([FE#63](https://github.com/agency-fund/evidential-fe/pull/63))
 - 🛠️ **Fix:** Experiment parameter inputs rejected typed values ([FE#59](https://github.com/agency-fund/evidential-fe/pull/59))
 - 🛠️ **Fix:** Power check results went stale when filters changed ([FE#58](https://github.com/agency-fund/evidential-fe/pull/58))
@@ -238,9 +330,15 @@ Changes to Evidential's app and API in 2025, grouped by week (Sunday to Saturday
 #### May 1 – 3, 2025
 
 - 📣 **New:** Collapsible navigation menu, with the organization picker in the header ([FE#42](https://github.com/agency-fund/evidential-fe/pull/42))
-- Restyled checkboxes and radio buttons, with tooltips ([FE#48](https://github.com/agency-fund/evidential-fe/pull/48))
+- When defining participant types, fields that can't be metrics are clearly disabled, with a tooltip saying why ([FE#48](https://github.com/agency-fund/evidential-fe/pull/48))
+
+</TabItem>
+</Tabs>
 
 ## April 2025
+
+<Tabs>
+<TabItem label="App & API">
 
 #### Apr 27 – 30, 2025
 
@@ -250,7 +348,7 @@ Changes to Evidential's app and API in 2025, grouped by week (Sunday to Saturday
 
 - 📣 **New:** Configure webhooks and view events ([FE#27](https://github.com/agency-fund/evidential-fe/pull/27))
 - Button to add a participant type when creating an experiment without one ([FE#39](https://github.com/agency-fund/evidential-fe/pull/39))
-- 🛠️ **Fix:** Text formatting in webhook dialogs and event popups ([FE#41](https://github.com/agency-fund/evidential-fe/pull/41))
+- API keys, webhook details, and event data show in copyable code cards ([FE#41](https://github.com/agency-fund/evidential-fe/pull/41))
 - 🎉 **New contributor:** [@buddhablake](https://github.com/buddhablake) made their first contribution in [FE#41](https://github.com/agency-fund/evidential-fe/pull/41)
 
 #### Apr 13 – 19, 2025
@@ -268,7 +366,13 @@ Changes to Evidential's app and API in 2025, grouped by week (Sunday to Saturday
 
 - 📣 **New:** Experiment analysis page with a forest plot ([FE#12](https://github.com/agency-fund/evidential-fe/pull/12))
 
+</TabItem>
+</Tabs>
+
 ## March 2025
+
+<Tabs>
+<TabItem label="App & API">
 
 #### Mar 16 – 22, 2025
 
@@ -283,8 +387,11 @@ Changes to Evidential's app and API in 2025, grouped by week (Sunday to Saturday
 #### Mar 2 – 8, 2025
 
 - 📣 **New:** Download experiment assignments as CSV ([FE#5](https://github.com/agency-fund/evidential-fe/pull/5))
-- Experiments page loads data sources only for the selected organization ([FE#6](https://github.com/agency-fund/evidential-fe/pull/6))
+- 🛠️ **Fix:** The Experiments page listed data sources from all your organizations, not just the selected one ([FE#6](https://github.com/agency-fund/evidential-fe/pull/6))
 
 #### Mar 1, 2025
 
 - 🛠️ **Fix:** The power check showed the wrong available sample size ([FE#4](https://github.com/agency-fund/evidential-fe/pull/4))
+
+</TabItem>
+</Tabs>
