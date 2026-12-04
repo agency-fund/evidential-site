@@ -1,21 +1,38 @@
 ---
 title: "Integrate Evidential with Messaging Platforms"
+tableOfContents:
+  maxHeadingLevel: 4
 sidebar:
   order: 2
 ---
 
-Evidential decides which arm each participant is in. Your messaging platform delivers the content for that arm.
+Evidential decides which arm each participant is in. Your messaging platform delivers the content
+for that arm.
 
-Evidential integrates directly with **Turn.io**. For other platforms, your app can request assignments through the
-[API](/api/). See [Integrate Evidential with your application](/guides/integrate-with-the-api/).
+## General Integration notes
 
-## Turn.io
+You can integrate with most platforms by manually exporting participant assignments
+from Evidential and importing into your platform, or by using our API.
+
+- For **Preassigned A/B**, download the assignments as a CSV or fetch them through the API. Then tag each contact in
+  your platform with their arm, so your flows can branch on it.
+- For **Online A/B** and **bandits**, have your app request each participant's assignment from Evidential when they
+  arrive, then show them the content for their arm.
+
+See [Integrate Evidential with Your Application](/guides/integrate-with-the-api/) for details.
+
+## Platform-specific Integrations
+
+We are also working on more user-friendly direct integrations for popular platforms. To request
+support a platform, [contact us](/contact/).
+
+### Turn.io
 
 [Turn.io](https://whatsapp.turn.io/) organizes WhatsApp conversations into **journeys**. With the Evidential Turn.io
 App, each arm of your experiment is linked to a journey. When a contact enters your experiment, the app gets their arm
 from Evidential and starts the matching journey.
 
-### Before You Start
+#### Before You Start
 
 You'll need:
 
@@ -25,7 +42,7 @@ You'll need:
   collect that outcome.
 - An experiment in Evidential. See [Experiment design types](/concepts/experiment-design-types/).
 
-### Set Up the Connection
+#### Set Up the Connection
 
 You only need to do this once for your organization.
 
@@ -48,7 +65,7 @@ You only need to do this once for your organization.
 
 </Steps>
 
-### Set Up an Experiment
+#### Set Up an Experiment
 
 Do this for each experiment you run in Turn.io.
 
@@ -83,7 +100,7 @@ Do this for each experiment you run in Turn.io.
 
 </Steps>
 
-### What Happens When a Contact Enters
+#### What Happens When a Contact Enters
 
 1. The contact reaches the step in your base journey that calls the app.
 1. The app asks Evidential for the contact's arm, using the contact's WhatsApp ID as the participant ID.
@@ -91,7 +108,7 @@ Do this for each experiment you run in Turn.io.
 
 If a contact enters again, Evidential returns the same arm.
 
-### Things to Know
+#### Things to Know
 
 - **Participant IDs are WhatsApp IDs.** For a **Preassigned A/B** experiment, the column that identifies participants
   in your participant table must contain your contacts' WhatsApp IDs. Otherwise, Evidential won't find their
@@ -111,22 +128,10 @@ If a contact enters again, Evidential returns the same arm.
   arms and journeys are deleted for every experiment in your organization, including running ones. The Webhook ID and
   Webhook Auth Token are deleted too, so after you add a new key, paste the new ones into the app.
 
-### Security
+#### Security
 
 - Evidential stores your Turn.io API token encrypted.
 - If you think the Webhook Auth Token has been exposed, click the rotate button next to it on the **Integrations**
   page. The old token stops working immediately, so paste the new one into the app's settings in Turn.io.
 - The Evidential API key only works for experiments on its data source. Manage your keys on the data source's page in
   Evidential.
-
-## Other Platforms
-
-To run experiments on other messaging or survey platforms:
-
-- For **Preassigned A/B**, download the assignments as a CSV or fetch them through the API. Then tag each contact in
-  your platform with their arm, so your flows can branch on it.
-- For **Online A/B** and **bandits**, have your app request each participant's assignment from Evidential when they
-  arrive, then show them the content for their arm.
-
-See [Integrate Evidential with Your Application](/guides/integrate-with-the-api/) for details, or
-[contact us](/contact/) to ask about support for your platform.
