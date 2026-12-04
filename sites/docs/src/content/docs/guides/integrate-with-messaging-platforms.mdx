@@ -1,5 +1,5 @@
 ---
-title: "Integrate Evidential with messaging platforms"
+title: "Integrate Evidential with Messaging Platforms"
 sidebar:
   order: 2
 ---
@@ -20,8 +20,9 @@ from Evidential and starts the matching journey.
 You'll need:
 
 - A **base journey** where contacts enter the experiment.
-- One **arm journey** for each arm, with the content for that arm. If you're running a bandit where contacts' results
-  are collected in Turn.io, each arm journey should also collect the result.
+- One **arm journey** for each arm, with the content for that arm.
+  - If you're running a bandit and the outcome is collected in Turn.io, each arm journey should also
+  collect that outcome.
 - An experiment in Evidential. See [Experiment design types](/concepts/experiment-design-types/).
 
 ### Set Up the Connection
@@ -73,8 +74,7 @@ Do this for each experiment you run in Turn.io.
 1. **Record results, if needed**
 
    For a **Multi-armed Bandit**, add a step to each arm journey that calls the app's `post_outcome_for_contact`
-   function with the contact's result. Skip this step for A/B tests and DWH-connected bandits, which read results from
-   your data warehouse.
+   function with the contact's outcome. Skip this step for A/B tests and for bandits that use your data warehouse.
 
 1. **Publish the app and your journeys**
 
@@ -128,5 +128,5 @@ To run experiments on other messaging or survey platforms:
 - For **Online A/B** and **bandits**, have your app request each participant's assignment from Evidential when they
   arrive, then show them the content for their arm.
 
-See [Integrate Evidential with your application](/guides/integrate-with-the-api/) for details, or
+See [Integrate Evidential with Your Application](/guides/integrate-with-the-api/) for details, or
 [contact us](/contact/) to ask about support for your platform.

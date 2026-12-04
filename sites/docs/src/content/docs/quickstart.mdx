@@ -2,45 +2,41 @@
 title: "Quickstart"
 ---
 
-:::note[Self-onboarding isn’t available yet]
+:::note[Self-onboarding isn't available]
 Join the waitlist by [contacting us](/contact/).
 :::
 
-## Log in
+## Log In
 
 Once your organization is authorized, go to **[app.evidential.dev](https://app.evidential.dev)** and sign in with your organization's single sign-on provider.
 
-## 5-Minute Setup
+## Create an Experiment in Minutes
 
-<video src="https://media.evidential.dev/docs/evidential_demo_20250709.mp4" poster="/media/evidential-demo-poster.webp" preload="none" controls width="100%" title="5-minute onboarding video"></video>
+<video src="https://media.evidential.dev/docs/evidential_demo_20250709.mp4" poster="/media/evidential-demo-poster.webp" preload="none" controls width="100%" title="Onboarding video"></video>
 
 <Steps>
 
 1. **Connect your data warehouse**
 
-   We currently support BigQuery, Redshift, Postgres and Lakehouse. (If you'd like to run an
-   API-only bandit, skip this step and specify the **API Only** data source.)
+   Evidential connects to BigQuery, Redshift, PostgreSQL, and Lakebase. To run a bandit with no warehouse, skip this step and choose **No data warehouse** when you create the experiment.
 
-1. **Define experiment participants**
+1. **Name the participants**
 
-   For warehouse-backed experiments, point us to the table or view that lists your participants with the relevant
-   metrics.
+   For a warehouse-backed experiment, point Evidential at the table or view that lists your participants, one row each, with the metrics you want to use.
 
 1. **Create an experiment**
 
-   Name it, choose a randomization unit and traffic split, and pick metrics & filters. See
-   [Experiment design types](/concepts/experiment-design-types/) to decide which design fits.
+   Name it, choose a design and how to split participants across arms, and pick metrics and filters. See
+   [Experiment Design Types](/concepts/experiment-design-types/) to decide which design fits.
 
-1. **Retrieve assignments**
+1. **Get assignments**
 
-   Download a CSV from the UI to use in your own service or fetch assignments via the
-   [Experiments API](/guides/integrate-with-the-api/) (see the [API reference](/api/)).
+   Download a CSV from Evidential, or fetch assignments through the
+   [Experiments API](/guides/integrate-with-the-api/) (see the [API reference](/api/)). Use these in your system to deliver the right variation to each participant.
 
-1. **Analyze results**
+1. **Read the results**
 
-   Track progress and analyze results in the built-in dashboard. (Depending on experiment type, your
-   service may push outcomes to Evidential via the API; or we pull outcomes from your data warehouse
-   for you.)
+   Follow progress on the experiment dashboard. How outcomes get there depends on the design: your application may push outcomes to Evidential, or Evidential may pull outcomes from your data warehouse.
 
 </Steps>
 

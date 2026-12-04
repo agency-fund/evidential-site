@@ -1,19 +1,17 @@
 ---
-title: "Integrate Evidential with your application"
+title: "Integrate Evidential with Your Application"
 sidebar:
   order: 1
 ---
 
-## Documentation
+## API Reference
 
 The [API reference](/api/) documents every endpoint, with request samples and response examples. To try requests
-interactively, use the API's own documentation at [api.evidential.dev/docs](https://api.evidential.dev/docs).
+in the browser, use the API's own documentation at [api.evidential.dev/docs](https://api.evidential.dev/docs).
 
 ## Example Integration
 
-Below describes steps typically taken for a client to integrate programmatically with Evidential as
-part of automating the execution of experiments in the client's systems. Portion highlighted in
-light blue denote human interaction with the Evidential UI.
+These are the steps a typical integration takes. The light blue region is work a person does in the Evidential UI. The rest is your backend.
 
 <pre class="mermaid">{`
 sequenceDiagram
@@ -26,9 +24,9 @@ sequenceDiagram
         Note over E: via UI
         rect rgb(230, 255, 255)
             Note over U, E: initial setup
-            U ->> E: Add Datasource + Participant Type
-            U ->> E: add webhook
-            U ->> E: add datasource APIKey
+            U ->> E: Add data source
+            U ->> E: Add webhook
+            U ->> E: Create a data source API key
         end
         Note over U, E: experiment setup
         U ->> E: design and commit experiment
@@ -47,100 +45,106 @@ sequenceDiagram
         CBE ->> E: GET /v1/experiments/{experiment_id}/assignments/{participant_id}
         Note over E, CBE: for Online experiments, participants are assigned an arm if none yet
     end
+    opt pushing outcomes for bandits with no warehouse
+        CBE ->> E: POST /v1/experiments/{experiment_id}/assignments/{participant_id}/outcome
+    end
 `}</pre>
 
 <Steps>
 
-1. **Configure a datasource and participant type**
+1. **Configure a data source**
 
-   Initial configuration of Datasource (data warehouse) and Participant Type (backed by a table in the data
-   warehouse). One datasource configuration can be used by many experiments.
+   Add a data source representing your data warehouse, which should contain a table or view with the
+   participant data. One data source can be used by many experiments.
 
 1. **Add a webhook**
 
-   Configuring a Webhook (in your Organization settings) is required to receive notifications of particular events.
-   Your backend must expose an endpoint to which Evidential can POST data to, and should validate the
-   `Webhook-Token` header contains a shared secret to ensure requests are legitimate.
+   [From Settings > Webhooks] A webhook is how Evidential tells your backend that something happened.
+   Your backend exposes an endpoint Evidential can POST to. Check that the
+   `Webhook-Token` header matches the shared secret before you act on the request.
 
 1. **Create an API key**
 
-   Configuring an API Key (per Datasource; visit its details page) is required to make requests to Evidential's
-   backend to fetch experiment and assignment information. All API requests need the generated `X-API-Key:` header.
-   Listing a data source's experiments also needs the `Datasource-ID:` header. Both values are available via
-   copy-to-clipboard buttons in the UI.
+   [From Settings > Datasources > _data source name_. This can also be created from the Integration
+   Guide within any experiment details page.] Requests to Evidential need the `X-API-Key` header.
+   Listing that data source's experiments also needs the `Datasource-ID` header. Copy both from the
+   data source page.
 
 1. **Commit the experiment**
 
-   When a user commits an experiment, the client is notified via the configured webhook. For debugging purposes,
-   the history of `experiment.created` webhooks is available in the Evidential UI.
+   When a member commits an experiment, Evidential notifies your backend through the webhook. The history of
+   `experiment.created` webhooks is on the webhook's page in Evidential, which helps
+   troubleshoot issues.
 
 1. **Export assignments as CSV (optional)**
 
-   For Preassigned experiments the user may immediately export a CSV version of the participant assignments and
-   any strata for manual uploading to other systems or further post-processing or analysis. Other experiment types
-   can also have their assignments exported this way as participants are added.
+   For a Preassigned experiment, you may export a CSV of assignments and strata as soon as the
+   experiment is committed.  You can load that file into another system, or use it in your own
+   analysis. Other experiment types can export assignments the same way as participants are added.
 
 1. **Receive notifications**
 
-   The client's backend system must have an "endpoint" that accepts a JSON payload POSTed to the registered
-   webhook. A notification type's body spec is described in the webhook's details in the UI.
+   Your backend needs an endpoint that accepts the JSON payload Evidential POSTs to the webhook.
+   The body for each notification type is described on the webhook's Info popup.
 
 1. **Acknowledge the webhook**
 
-   The endpoint should return a HTTP response code indicating success (200-299). Users can look for
-   `webhook.sent` in their Recent Events and see success/failure status. If the endpoint does not return a 2xx
-   status code, Evidential will retry with an exponential backoff.
+   Your backend should return a success status (200–299). You can see whether a delivery succeeded
+   under `webhook.sent` in Recent Events.  If the endpoint does not return a 2xx status, Evidential
+   retries with exponential backoff.
 
 1. **Fetch experiment metadata**
 
-   It is recommended that the client system fetch the newly committed experiment's information to facilitate
-   execution on the client's side. It is expected that at a minimum, the experiment's start and end date could be
-   used to signal when to enable the experiment and later shut it off. For an Online A/B experiment with filters, the
-   metadata also lists the filtered fields your client will need to send when requesting assignments.
+   Fetch the committed experiment before you start assigning participants. Use the start and end dates to decide
+   when your application should request assignments. For an Online A/B experiment with filters, the
+   metadata lists the fields to send with each assignment request.
 
 1. **Look up assignments in bulk**
 
-   In addition to CSV exports from the UI, one can also export *all* assignments made so far via API as CSV or
-   JSON. This allows a client's backend to know which participant ids were (pre)assigned to which arms of an
-   experiment. For example, prior to the start date of a Preassigned experiment, one could map the ids to phone
-   numbers used in WhatsApp and mark those user profiles with the unique arm id assignments, so that the correct
-   path is taken in the experiment's chat flow.
+   Besides the CSV export in the UI, you can export every assignment so far through the API, as CSV or
+   JSON. Your backend can then see which `participant_id` is in which arm.
+   For example with a Preassigned experiment, you might map those IDs to phone numbers before the
+   start date and store the arm ID on each user profile, so the chat flow follows the assigned arm.
 
 1. **Look up individual assignments**
 
-   - For *Preassigned* experiments, one can look up an individual participant's arm assignment given the
-     `experiment_id` and the `participant_id` uniquely identifying it in your system. Requests for the same
-     `<experiment_id, participant_id>` will return the same result.
+   Call [`GET /v1/experiments/{experiment_id}/assignments/{participant_id}`](/api/assignments/retrieve/)
+   with the `experiment_id` and the `participant_id` from your system:
 
-   - For *Online* experiments, if the `participant_id` has not been seen yet, Evidential will randomly generate
-     and return an arm assignment per the experiment's design. If the experiment has filters, send the participant's
-     properties to [`POST /v1/experiments/{experiment_id}/assignments/{participant_id}/assign_with_filters`](/api/assignments/assign-with-filters/)
-     so Evidential can check eligibility (see
-     [how filters work](/concepts/experiment-design-types/#how-filters-work-preassigned-vs-online)).
+   - For a **Preassigned** (frequentist) experiment, this returns the participant's arm. Repeat requests return the same arm.
+   - For an **Online** (frequentist or bandits) experiment, if Evidential has not seen the
+      `participant_id` yet, it assigns an arm and returns it. Repeat requests return the same arm.
+   - For an **Online A/B experiment with filters**, call
+     [`POST /v1/experiments/{experiment_id}/assignments/{participant_id}/assign_with_filters`](/api/assignments/assign-with-filters/)
+     with the participant's fields so Evidential checks eligibility before assigning. See
+     [how filters work](/concepts/experiment-design-types/#how-filters-work-preassigned-vs-online).
+   - For a **Contextual Multi-armed Bandit**, call
+     [`POST /v1/experiments/{experiment_id}/assignments/{participant_id}/assign_cmab`](/api/assignments/assign-cmab/)
+     with the participant's context values.
 
    :::tip[Sample traffic before calling Evidential]
-   For *Online* experiments, every request to the endpoint will be assigned an arm, so unless traffic volume is
-   very low, it is recommended that you first sample in the client's system the percentage of traffic to route
-   into the experiment, and then make the Evidential request for each (vs e.g. routing 100% of your users into an
-   Evidential experiment in which 90% are in a Control arm and 10% in Treatment).
+   In an Online experiment, every new `participant_id` you send is enrolled and assigned an arm.
+   Unless your eligible population is small, sample the percentage of participants you want to
+   enroll in your own system first, and only call Evidential for that subset. Sending everyone but
+   routing most of them to control using unequal arm weights can enroll people you didn't intend to
+   include and adds extra load for diminishing returns in statistical power.
    :::
 
-   - For *Multi-armed Bandit* and *Contextual Multi-armed Bandit* experiments, report each participant's result to
-     [`POST /v1/experiments/{experiment_id}/assignments/{participant_id}/outcome`](/api/outcomes/record/). *Contextual*
-     bandits assign through
-     [`POST /v1/experiments/{experiment_id}/assignments/{participant_id}/assign_cmab`](/api/assignments/assign-cmab/),
-     which takes the participant's context values. *DWH-connected* bandits read results from your data warehouse and
-     reject outcome reports.
+1. **Report (push) outcomes (optional)**
+
+   For a **Multi-armed Bandit** or **Contextual Multi-armed Bandit** that does not pull outcomes
+   from your data warehouse, report each participant's outcome to
+   [`POST /v1/experiments/{experiment_id}/assignments/{participant_id}/outcome`](/api/outcomes/record/).
+   A bandit that reads outcomes from your data warehouse rejects outcome reports.
 
 </Steps>
 
-## Additional developer notes
+## Request Unwrapping
 
-### Request Encapsulation Middleware
+Evidential can unwrap a request body when the application sending it uses a fixed wrapper and cannot
+match Evidential's schema. (Glific is an example service that does this with its outbound webhooks.)
 
-Evidential's API server includes middleware that allows clients to encapsulate their request payloads inside a wrapper object. This is useful when the client application you are using to send requests to Evidential has a fixed request format that cannot be changed to match Evidential's expected schema.
-
-For example, if the client application sends requests in the following format:
+For example, the sending application might use this body:
 
 ```json title="What your client sends"
 {
@@ -153,7 +157,7 @@ For example, if the client application sends requests in the following format:
 }
 ```
 
-But the expected format by Evidential's API is:
+Evidential expects:
 
 ```json title="What Evidential expects"
 {
@@ -162,10 +166,10 @@ But the expected format by Evidential's API is:
 }
 ```
 
-The client can configure the middleware to extract the actual payload using a JSON Pointer path as follows:
+Add `_unwrap` as a query parameter. Its value is a JSON Pointer to the object Evidential should read:
 
 ```text
 path/to/endpoint?_unwrap=/data/payload
 ```
 
-This will instruct the middleware to unwrap the request body and forward only the inner payload to the API endpoint.
+Evidential reads that inner object as the request body.
