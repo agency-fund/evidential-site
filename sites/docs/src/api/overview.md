@@ -15,23 +15,28 @@ curl https://api.evidential.dev/v1/experiments/<experiment_id> \
 ## Choose your endpoints
 
 Assignment works the same way for every experiment type: your application asks Evidential which arm a participant
-belongs to. What differs is how outcomes reach Evidential:
+belongs to. What differs is how **outcomes** reach Evidential:
 
 - **Pull**: Evidential reads outcomes from your data source, and your application reports none.
-- **Push**: your application reports each outcome by calling [Record an outcome](/api/outcomes/record/).
+- **Push**: Your application calls Evidential's API to report each outcome.
 
-The endpoints you call depend on the experiment type:
+The endpoints you call depend on the experiment type.
+
+### Data Warehouse-dependent types
 
 - **Preassigned A/B** (pull): assignments are created when the experiment is designed.
   [List](/api/assignments/list/) or [export](/api/assignments/export-csv/) them all, or
   [look up one participant's](/api/assignments/retrieve/) at runtime.
 - **Online A/B** (pull): [get or create an assignment](/api/assignments/retrieve/) as each participant arrives, or
-  [assign with filters](/api/assignments/assign-with-filters/) if the experiment uses server-side filtering.
-- **Multi-armed bandit, MAB** (push): [get or create an assignment](/api/assignments/retrieve/), then
-  [record its outcome](/api/outcomes/record/).
-- **MAB with a data warehouse outcome** (pull, `mab_online_dwh`): [get or create an
+  [assign with filters](/api/assignments/assign-with-filters/) if the experiment also uses
+  server-side filtering to decide who is eligible to participate.
+- **Multi-armed Bandit** (pull): [get or create an
   assignment](/api/assignments/retrieve/). Evidential reads each outcome from the column bound to the experiment.
-- **Contextual multi-armed bandit, CMAB** (push): [assign with context values](/api/assignments/assign-cmab/), then
+
+### API Only types
+- **Multi-armed Bandit (MAB)** (push): [get or create an assignment](/api/assignments/retrieve/), then
+  [record its outcome](/api/outcomes/record/).
+- **Contextual Multi-armed Bandit (CMAB)** (push): [assign with context values](/api/assignments/assign-cmab/), then
   [record its outcome](/api/outcomes/record/).
 
 To keep your own systems in sync with Evidential, [list the experiments on a data source](/api/experiments/list/) and

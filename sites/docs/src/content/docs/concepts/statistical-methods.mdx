@@ -1,27 +1,26 @@
 ---
-title: "Statistical methods"
+title: "Statistical Methods"
 sidebar:
   order: 3
 ---
 
-This page outlines the statistical methods and assumptions behind Evidential's experiment engine. For an overview of when
-to use each experiment type, see [Experiment design types](/concepts/experiment-design-types/).
+
+This page outlines the statistical methods and assumptions behind Evidential's experiment engine.
+For an overview of when to use each experiment type, see [Experiment design
+types](/concepts/experiment-design-types/).
 
 ## Power Calculations
 
 Before you launch a **Preassigned A/B** experiment (individual or cluster-randomized), Evidential runs a power check
-against eligible participants in your participant table (after applying your experiment's filters). **Online A/B** and
-**Bayesian (bandit)** designs don't include upfront power calculations.
+against eligible participants in your participant table, after your filters. **Online A/B** and
+**bandit** designs don't include a power check before launch.
 
-- **Defaults and inputs:** Evidential derives baseline outcome statistics from eligible participants and uses an
-  editable default of **80% power (1−β)** and **0.05 significance level (α)**. It computes both the **sample size
-  needed** for your target effect size (specified as a percentage change from baseline) and an **MDE curve** showing
-  the smallest effect you can detect across different sample sizes.
-- **Numeric vs. binary metrics:** Numeric metrics use a **two-sample t-test**; binary metrics use a **two-sample normal
-  approximation** (via Cohen's *h*).
-- **Multi-arm and unbalanced splits:** When an experiment has more than two arms or custom arm weights, power is sized
-  for the smallest treatment arm relative to the baseline arm so every arm meets your target power.
-- **Cluster-randomized designs:** Sample size and MDE calculations account for clustering via the design effect
+- **Defaults and inputs.** Evidential estimates the baseline from eligible participants. The editable defaults are **80% power** (1−β = 0.80) and **95% confidence** (significance level α = 0.05). Evidential reports both the **sample size needed** for the percentage change you specify and an **MDE curve** of the smallest effect detectable at other sample sizes.
+- **Numeric vs. binary metrics.** Numeric metrics use a **two-sample t-test**. Binary metrics use a **two-sample normal
+  approximation** (Cohen's *h*).
+- **Multi-arm and unequal splits.** When an experiment has more than two arms, or custom arm weights, power is sized
+  for the smallest treatment arm relative to the control arm, so every comparison meets the target power.
+- **Cluster-randomized designs.** Sample size and MDE calculations account for clustering via the design effect
   (Eldridge et al., 2006; see also [this World Bank post](https://blogs.worldbank.org/en/impactevaluations/different-sized-baskets-fruit-how-unequally-sized-clusters-can-lead-your-power)):
 
 ```text
@@ -35,58 +34,57 @@ of variation in cluster sizes.
 
 ### Preassigned A/B
 
-Static **stratified randomized assignment** across selected strata (with numeric strata bucketed into quartiles for
-stratification), or simple random assignment when no strata are selected. Supports equal or custom arm weights.
+**Stratified random assignment** across the strata you select. Numeric strata are bucketed into quartiles. With no strata selected, assignment is random with no balancing. Arm weights can be equal or custom.
 
 ### Preassigned A/B (Cluster-Randomized)
 
-Static randomized assignment of whole **clusters**—such as schools, clinics, or villages—so everyone matching your
+Random assignment of whole **clusters**, such as schools, clinics, or villages, so everyone matching your
 filters in a selected cluster joins the same arm. Clusters are stratified internally by cluster size so arms receive a
 balanced mix of cluster sizes; custom strata aren't supported. Supports equal or custom arm weights at the cluster
 level.
 
 ### Online A/B
 
-Dynamic **simple random assignment** as participants arrive, without stratification or clustering. Higher risk of
-imbalance in smaller samples.
+Each arriving participant is assigned at random upon request, with no stratification and no
+clustering. Smaller sample sizes have a higher risk of less-balanced arms.
 
 ### Bayesian (Bandits)
 
-Dynamic **Thompson Sampling** (with optional top-two exploration) that shifts traffic toward better-performing arms as
-outcomes arrive. See [Bayesian Designs](/concepts/experiment-design-types/#bayesian-designs) for details.
+**Thompson sampling** (with optional top-two exploration) shifts participants toward better-performing arms as
+outcomes arrive. See [Bayesian Designs](/concepts/experiment-design-types/#bayesian-designs).
 
 ## Balance Checks
 
 After randomization for **Preassigned A/B** experiments, Evidential checks whether arms are statistically balanced
-across baseline characteristics whenever usable covariates exist—across your selected strata for individual
+across baseline characteristics whenever usable covariates exist, across your selected strata for individual
 experiments, or across cluster size for cluster-randomized experiments (when cluster sizes vary).
 
-- Evidential runs an **omnibus F-test of joint significance** from an OLS regression predicting treatment assignment
-  (currently comparing the **first two arms**), using **HC1 heteroskedasticity-robust standard errors** (or
-  **cluster-robust standard errors** when clustering applies).
+- Evidential runs an **omnibus F-test of joint significance** from an OLS regression that predicts arm assignment.
+  The check compares the **first two arms**. Standard errors are **HC1** (heteroskedasticity-robust), or
+  **cluster-robust** when the design is cluster-randomized.
 - Constant columns and unique non-numeric columns are excluded. Numeric columns with missing values are bucketed into
   quartiles, with missing values treated as their own category.
 - Baseline characteristics should **not** predict treatment assignment; a high p-value indicates balanced arms.
 
 ## Strata
 
-Strata (also known as **covariates** or **controls**) are pre-treatment participant-level
-characteristics drawn from columns in your participant table. They are available for individual
-**Preassigned A/B** experiments (not cluster-randomized or Online A/B), and are used to:
+A **stratum** is a subgroup you want represented evenly across arms, such as region or age band. You choose strata from columns in the participant table. Strata are available for individual **Preassigned A/B** experiments. They are not available for cluster-randomized experiments or for Online A/B.
 
-- Stratify treatment assignment so each arm receives a balanced mix of participants, and
-- Verify baseline balance in post-assignment balance checks.
+Evidential uses them to:
 
-Each participant's strata values (as recorded at assignment time) are exported alongside assignments so you can run
-post-hoc subgroup or covariate-adjusted analyses yourself. Evidential's built-in analysis regression does not currently
-include strata as covariates (see [Frequentist Analysis: Regression](#frequentist-analysis-regression) below).
+- Assign participants so each arm gets a similar mix, and
+- Check that mix after assignment. See [Balance Checks](#balance-checks).
+
+Each participant's stratum values, as recorded at assignment, are exported with the assignments so you can run subgroup or covariate-adjusted analyses yourself. Evidential's built-in regression does not include strata as covariates. See [Frequentist Analysis: Regression](#frequentist-analysis-regression).
 
 ## Data Warehouse Metrics
 
-Outcome metrics for frequentist experiments live in your data warehouse table at the **participant level**.
+Outcome metrics for frequentist and warehouse-backed bandit experiments live in your data warehouse
+table at the **participant level**.
 
-These should be the **primary metrics** your organization holds itself accountable to. They should
-ideally match the operational and impact metrics you already use to evaluate your programs.
+Ideally your organization would already have a **primary metric** it uses to judge the part of the
+program you're testing. You may add additional
+**secondary metrics** for any other operational, guardrail and impact outcomes you want to watch.
 
 ## Frequentist Analysis: Regression
 
@@ -97,26 +95,39 @@ metric using **linear OLS with arm indicators** (no covariates):
 Metricᵢ = Σⱼ βⱼ × Armᵢⱼ + εᵢ
 ```
 
-- Each arm's estimated treatment effect is the contrast against the baseline arm (`β_treatment − β_baseline`),
-  interpreted as the intent-to-treat average treatment effect on the chosen metric.
+- Each arm's estimated effect is the contrast against the control arm (`β_treatment − β_baseline`). That contrast is the intent-to-treat average treatment effect on the metric. The control arm is the baseline in the model.
 - Inference uses **HC1 heteroskedasticity-robust standard errors** for individually randomized experiments and
   **cluster-robust standard errors** (clustered by your cluster key) for cluster-randomized experiments.
 
+The regression does not adjust for strata or for a pre-treatment value of the metric. Export the assignments if you want to fit that model yourself.
+
 :::note[Coming soon: covariate-adjusted regression]
-We plan to add covariate-adjusted estimation:
+We plan to add covariate-adjusted estimation using the method of Lin (2013; see also [this World Bank
+post](https://blogs.worldbank.org/en/impactevaluations/your-go-regression-specification-biased-here-s-simple-way-fix-it)):
 
-```text
-Metricᵢ = β₀ + β₁ × Treatmentᵢ + Controlsᵢ + εᵢ
-```
+`Metricᵢ = β₀ + β₁ × Treatmentᵢ + β₂ × (Xᵢ−X̄) + β₃ × Treatmentᵢ × (Xᵢ−X̄) + εᵢ`
 
-where `Controls` include pre-specified strata as well as pre-treatment values for the outcome
-metric, to reduce standard errors and therefore improve precision.
+where `i` indexes participants and `Xᵢ` is participant `i`'s vector of covariates (pre-specified
+strata and pre-treatment values of the outcome metric) demeaned (centered at their sample means
+`X̄`) and fully interacted with treatment. Centering and interacting covariates keeps `β₁` as a
+consistent estimate of the average treatment effect even in the presence of heterogeneous treatment
+effects, while reducing standard errors and improving precision.
 :::
 
 ## Bayesian (Bandit) Analysis
 
-For multi-armed and contextual bandits, Evidential updates each arm's posterior distribution as outcomes arrive
-(Beta-Binomial for binary outcomes, Normal models for real-valued outcomes, and Bayesian regression for contextual
-bandits) and reports posterior estimates and credible intervals rather than frequentist p-values.
+For multi-armed and contextual bandits, Evidential uses Bayesian updating to refine its estimate of
+each arm's expected outcome (its **posterior distribution**) as new data arrives. Rather than
+frequentist p-values, it reports each arm's **posterior mean** and **credible interval**—the
+range in which the arm's true expected outcome likely falls, given the **outcomes observed so far**.
 
-*Evidential handles all the above automatically — so you can focus on learning what works, not on the math behind it.*
+The underlying model depends on the design and metric type:
+
+- **Binary outcomes (multi-armed bandits):** a **Beta-Binomial** model for yes/no (0/1) metrics.
+- **Continuous outcomes (multi-armed bandits):** a **Normal** model for real-valued numeric metrics.
+- **Contextual bandits:** **Bayesian regression**, which estimates how each arm's expected outcome
+  varies with participant context.
+
+---
+
+_Evidential handles all the above automatically, so you can focus on learning what works, not on the math behind it._

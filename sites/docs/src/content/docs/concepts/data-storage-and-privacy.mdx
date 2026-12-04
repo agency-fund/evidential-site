@@ -1,24 +1,24 @@
 ---
-title: "Data storage and privacy"
+title: "Data Storage and Privacy"
 sidebar:
   order: 5
 ---
 
-Evidential is built with **privacy by design** — it stores **only what’s essential** to make experiments work, mostly aggregated, while your full dataset stays in your own environment.
-
+Evidential is built with **privacy by design** — it stores **only what's essential** to make
+experiments work, mostly aggregated, while your full dataset stays in your own environment.
 What we store:
 
 ## Account, Configuration, and Aggregated Data
 
 In its **PostgreSQL application database**, Evidential stores:
 
-- **Account details** — user email addresses for login and access control
-- **Experiment specifications** — name, hypothesis, start/end dates, and configuration details (including configured filter values)
-- **Experiment results** — regular snapshots of aggregated experiment metrics
+- **Account details** — Email addresses for sign-in and access control.
+- **Experiment specifications** — Name, hypothesis, start and end dates, and configuration, including the filter values you set.
+- **Experiment results** — Snapshots of aggregated metrics.
 
 ## Granular Data
 
-Certain experiment features store granular, participant-level fields that could contain PII if passed in raw form:
+Some features store values about each participant. A value can be personal data if you send it in raw form:
 
 - **Participant IDs** — used to track assignment and outcomes.
 - **Unique values of columns used as filters** (coming soon) — stored to enable autocomplete. Avoid using columns with PII (e.g., names, emails) as filters.
@@ -27,15 +27,16 @@ Certain experiment features store granular, participant-level fields that could 
 - **Table schemas and table names** — cached for faster datasource configuration and to enable autocomplete.
 
 :::caution[Keep PII and sensitive data out of experiment fields]
-Avoid using raw personal or sensitive information in participant IDs, filters, strata, cluster keys, or bandit context
-values. If any fields are considered PII or otherwise sensitive but are still required for an experiment, we recommend
-hashing their values before use, such as during data preparation in your data warehouse, and don't
-filter on columns with PII such as names or emails.
+Avoid raw personal or sensitive information in participant IDs, filters, strata, cluster keys, and
+bandit context values. If a field is sensitive and the experiment still needs it, we recommend you
+hash it before
+use, such as during data preparation in your warehouse. Don't filter on columns that hold names,
+email addresses, or other personal data.
 :::
 
-## What We Don’t Store
+## What We Don't Store
 
-Evidential **doesn't store or copy your raw warehouse tables**. Analysis queries run **directly in your data warehouse**, and only the metadata, aggregated results, and participant-level fields listed above are saved in Evidential's application database.
+Evidential **doesn't store or copy your raw tables**. Analysis queries run **directly in your data warehouse**, and only the metadata, aggregated results, and participant-level fields listed above are saved in Evidential's database.
 
 ## Learn More
 

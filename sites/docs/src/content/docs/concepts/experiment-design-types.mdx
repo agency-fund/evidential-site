@@ -1,26 +1,21 @@
 ---
-title: "Experiment design types"
+title: "Experiment Design Types"
 sidebar:
   order: 2
 ---
 
 Evidential offers two families of experiment design:
 
-- **Frequentist (A/B testing)** keeps the split between variations (**arms**) you wish to compare fixed
-for the whole experiment. Use it to measure whether a change makes a difference, and by how much.
-- **Bayesian (multi-armed bandits)** learns as results come in and sends more participants to the arms that are doing
-  best. Use it to find and serve the best option while the experiment runs.
+- **Frequentist (A/B testing)** keeps the split between variations (**arms**) fixed for the whole experiment. Use it to measure whether a change makes a difference, and by how much.
+- **Bayesian (multi-armed bandits)** learns as outcomes come in and sends more participants to the arms that are doing better. Use it to shift the program toward what is working while the experiment runs.
 
-Within each family, the design you pick decides when participants are assigned to a variation, what
+The design you pick decides when participants are assigned to a variation, what
 Evidential needs from your data warehouse, and how your metrics (**outcomes**) reach Evidential:
 
 - **Pull:** Evidential reads outcomes from your data warehouse, snapshotting results at a regular interval.
 - **Push:** Your app sends each participant's outcome to Evidential via the [API](/api/).
 
-Push and pull only describe how Evidential **receives outcomes** for analyses, but in either case
-the data always comes from and is determined by your serivice. Your own service always pulls
-assignments from Evidential using the API, or you may download a CSV of the current participants and
-their assignments.
+Push and pull describe only how outcomes reach Evidential. Your service decides what those outcomes are. Assignment is separate: your service requests each assignment from Evidential through the API, or you download a CSV of participants and their arms.
 
 ## Choosing a Design
 
@@ -29,35 +24,31 @@ their assignments.
 | Assign a known list of participants before you start    | [Preassigned A/B](#preassigned-ab)                                         | All at once, before start     | Pull&nbsp;(warehouse)  |
 | Assign whole groups, such as schools or villages        | [Preassigned A/B (Cluster-Randomized)](#preassigned-ab-cluster-randomized) | By group, before start        | Pull&nbsp;(warehouse)  |
 | Measure an effect on participants arriving over time    | [Online A/B](#online-ab)                                                   | One at a time, as they arrive | Pull&nbsp;(warehouse)  |
-| Find and serve the best option without a warehouse      | [Multi-armed Bandit](#multi-armed-bandit)                                  | One at a time, as they arrive | Push&nbsp;(API&nbsp;only) |
-| Find and serve the best option using warehouse outcomes | [Multi-armed Bandit (DWH-connected)](#multi-armed-bandit-dwh-connected)    | One at a time, as they arrive | Pull&nbsp;(warehouse)  |
-| Serve the best option for each kind of participant      | [Contextual Multi-armed Bandit](#contextual-multi-armed-bandit)            | One at a time, as they arrive | Push&nbsp;(API&nbsp;only) |
+| Shift participants toward a stronger arm, no warehouse needed | [Multi-armed Bandit](#multi-armed-bandit)                         | One at a time, as they arrive | Push&nbsp;(API&nbsp;only) |
+| Shift participants toward a stronger arm, using outcomes in your warehouse         | [Multi-armed Bandit (data warehouse)](#multi-armed-bandit-data-warehouse) | One at a time, as they arrive | Pull&nbsp;(warehouse)  |
+| Choose the arm using information about the participant  | [Contextual Multi-armed Bandit](#contextual-multi-armed-bandit)            | One at a time, as they arrive | Push&nbsp;(API&nbsp;only) |
 
 ### Supported Data Sources
 
-Evidential connects to **BigQuery**, **Redshift**, **Postgres**, and **Lakebase** (experimental). Bandits that don't use a data warehouse run on
-your organization's **API Only** data source. If you use a source that isn't listed here yet,
-[contact us](/contact/) for support or [file a feature request](https://github.com/agency-fund/evidential-be/issues).
+Evidential connects to **Google BigQuery**, **Redshift**, **PostgreSQL**, and **Lakebase**. Admins can also use a **Google Sheet** for Preassigned A/B experiments. Bandits that don't use a data warehouse use **No data warehouse** when you create the experiment. If you need a source that isn't listed here, [contact us](/contact/) or [file a feature request](https://github.com/agency-fund/evidential-be/issues).
 
 ## Frequentist Designs
 
 A frequentist experiment is a classic A/B test. You set the arms and how participants are randomly split
-between them—either evenly or with unequal allocations (such as 80/20)—then Evidential compares the
+between them, either evenly or with unequal allocations (such as 80/20). Evidential then compares the
 arms to see whether the change made a difference. For the statistical details behind sample size
-planning, randomization, and analysis, see [Statistical methods](/concepts/statistical-methods/).
+planning, randomization, and analysis, see [Statistical Methods](/concepts/statistical-methods/).
 
 Every frequentist design:
 
 - **Needs a table of potential participants.** You point Evidential at a table or view in your data warehouse that lists
-  your elgibile participants, one per row, with a column that uniquely identifies each one. Your metrics and filters
-  that describe each (such as income, age or location) also come from columns in this table.
-- **Uses Filters to target eligible participants.** Filters limit an experiment to the participants
-  you want, for example *country is Kenya* or *signed up after January 1*. Each filter compares one
-  column to one or more values: the column **is one of** a list of values, **is not one of** them,
-  or, for numbers and dates, falls **between** two values. A participant must match all of an
-  experiment's filters.
+  your eligible participants, one per row, with a column that uniquely identifies each one. Your metrics and the fields
+  that describe each participant (such as income, age, or location) also come from columns in this table.
+- **Uses filters to target eligible participants.** Filters on your table's columns limit an
+  experiment to the participants you want, for example *country is Kenya* or *signed up after January
+  1*. A participant must match every filter on the experiment.
 - **Pulls outcomes from your warehouse.** Evidential reads metric values for assigned participants directly from your
-  data warehouse and compares each arm against the baseline arm.
+  data warehouse and compares each arm against the control arm.
 - **Has sticky assignments.** Once a participant is assigned to an arm, repeat requests always return the same arm, even
   after the experiment's end date when new enrollments stop.
 
@@ -76,7 +67,7 @@ when you create the experiment.
 ### Preassigned A/B (Cluster-Randomized)
 
 Choose a cluster-randomized experiment when your intervention or change is applied to whole
-**clusters**—such as schools, clinics, or villages—instead of individuals, but you are looking to
+**clusters**, such as schools, clinics, or villages, instead of individuals, but you are looking to
 impact outcomes that you collect at the individual level.
 
 - **Setup.** Pick the column in your participant table that identifies each group, and choose how many clusters
@@ -88,19 +79,20 @@ impact outcomes that you collect at the individual level.
 
 ### Online A/B
 
-Choose Online A/B when you don't know who will take part in advance such as experiments on new
-users, or when participants arrive continuously. Evidential assigns each participant on the fly the
-first time your app requests an assignment, using the split you set.  There's no list of
-participants up front.
+Choose Online A/B when you don't know who will take part before the experiment starts, such as experiments on new
+users, or when participants arrive continuously. Evidential assigns each participant the
+first time your app requests an assignment, using the split you set. You don't provide a participant list beforehand.
 
-- **Individual assignment only.** Participants are assigned independently as they arrive, without upfront sample size
-  planning or whole-group (cluster) assignment.
+- **Individual assignment only.** Participants are assigned independently as they arrive. There is no sample-size
+  check before launch, and no whole-group (cluster) assignment.
 
 <Accordion id="how-filters-work-preassigned-vs-online">
 <AccordionTrigger class="text-lg font-semibold">How Filters Work: Preassigned vs Online</AccordionTrigger>
-<AccordionContent>
+<AccordionContent class="[&>div>div]:text-base/[1.375rem]">
 
-The two frequentist designs apply the same filters in different ways.
+Each filter compares one column to one or more values. You can check if that attribute **is one of**
+a list of values, **is not one of** them, or when comparing numbers or dates, if it falls
+**between** two values. The two frequentist designs apply the same filters in different ways.
 
 **Preassigned A/B** applies filters to your participant table during **sample size planning** (so estimates reflect
 only matching participants) and when you **create the experiment** (to decide who can be selected). Eligibility is
@@ -114,14 +106,14 @@ participant's details along with the assignment request, and Evidential checks t
 - If they don't match, no arm is returned and the participant isn't enrolled.
 
 To have filters applied, your app must use the assignment request that includes participant details
-and send a value for every filtered column—a missing value counts as empty. A request without
-participant details assigns the participant regardless of your filters.  See the [Integrate
-Evidential with your application](/guides/integrate-with-the-api/) guide for more details.
+and send a value for every filtered column. A missing value counts as empty. A request without
+participant details assigns the participant regardless of your filters. See [Integrate
+Evidential with Your Application](/guides/integrate-with-the-api/).
 
 #### Limitations
 
 - Filters can only use columns in the experiment's participant table.
-- Filters always combine with "and". You can't create "this or that" conditions across different columns.
+- Filters combine with "and". You can't create "this or that" conditions across different columns.
 - Text matches are exact and case-sensitive. There's no partial or wildcard matching.
 - **Between** works only with numbers and dates, and includes both end values. You can leave one end open, such as
   "on or after January 1".
@@ -134,50 +126,52 @@ Evidential with your application](/guides/integrate-with-the-api/) guide for mor
 
 ## Bayesian Designs
 
-Bayesian designs are multi-armed bandits. Each arm starts with an expected performance, called a prior. As results
-come in, Evidential updates its estimate for each arm and sends more participants to the arms that look best.
+Bayesian designs are multi-armed bandits. Each arm starts with a **prior**, your starting belief about how that arm will perform. As outcomes
+come in, Evidential updates its estimate for each arm and sends more participants to the arms that look stronger.
 
 Every bandit:
 
 - **Has an outcome type**: **Binary** for yes/no results such as a click or a sign-up, or **Real-valued** for numbers
   such as a rating or time spent.
 - **Starts from priors**, which you can set for each arm or have Evidential derive from starting weights.
-- **Shows results as estimates** for each arm, which update as results arrive. There's no upfront sample size planning.
+- **Shows an estimate for each arm**, and updates it as outcomes arrive. There is no sample-size check before launch.
 - **Stops new assignments at the end date.** Participants who arrive after it aren't assigned an arm; those who already
   have one keep it.
 
-:::note[Use an A/B test to measure effects]
-Bandits are built to find and serve the best option, not to measure the size of a difference. If you need a reliable
-estimate of an effect, [use an A/B test](#frequentist-designs).
+:::note[Use an A/B test to measure an effect]
+A bandit focuses on sending participants to arms that are doing better as the experiment runs,
+rather than giving you a clean read on how much better one arm is than another. If your main goal is
+to estimate how big a difference a change makes, [use an A/B
+test](#frequentist-designs).
 :::
 
 ### Multi-armed Bandit
 
 The standard bandit. It doesn't need a data warehouse: your app requests an assignment for each participant and
-pushes each participant's outcome back to Evidential via the API. To set it up, choose **Multi-armed Bandit** in the
+pushes each participant's outcome back to Evidential via the API. To set it up, choose **Multi-Armed Bandit** in the
 experiment wizard, then **No data warehouse** on the data source step.
 
 **Autofail** is available for this design. If a participant has no outcome after a time window you set, Evidential
 records a default outcome you choose for them, such as a "no" for a binary outcome. Once recorded, the outcome can't be
 replaced.
 
-### Multi-armed Bandit (DWH-connected)
+### Multi-armed Bandit (Data Warehouse)
 
 A Multi-armed Bandit that pulls outcomes from your data warehouse instead of having your app push them. In the
-experiment wizard, choose **Multi-armed Bandit**, then on the data source step pick a data source, a table, the column
+experiment wizard, choose **Multi-Armed Bandit**, then on the next step pick a data source, a table, the column
 that identifies participants (**Unique ID**), and a **Target column** that holds each participant's outcome.
 
-- **Your app requests assignments, but doesn't push outcomes.** Evidential pulls the target column on a regular
-  schedule. The participant IDs your app uses must match the values in the column that identifies participants.
-- **Outcomes can arrive late.** Empty values are checked again on later pulls, for about a week after the end date.
-  Outcomes that are still empty after that stay empty.
+- **Your app only needs to request assignments** The participant IDs your app uses must match the values in the column that identifies participants.
+- **Outcomes can arrive late.** Evidential pulls outcomes from the target column on a regular
+  schedule. Empty values are checked again on later reads, for 8 days after the end date.  Outcomes
+  that are still empty after that stay empty.
 - **The target column sets the outcome type.** A true/false column is a binary outcome. A numeric column is
   real-valued.
 - **Autofail isn't available** for this design.
 
 ### Contextual Multi-armed Bandit
 
-A contextual bandit learns which arm works best for different kinds of participants. Along with each assignment
+A contextual bandit learns which arm works better for different kinds of participants. Along with each assignment
 request, your app sends context: information about the participant or their situation, such as their age or the time
 of day.
 
@@ -188,5 +182,5 @@ of day.
 ## Next Steps
 
 To connect your app to an experiment, see
-[Integrate Evidential with your application](/guides/integrate-with-the-api/). To run experiments in WhatsApp with
-Turn.io, see [Integrate Evidential with messaging platforms](/guides/integrate-with-messaging-platforms/).
+[Integrate Evidential with Your Application](/guides/integrate-with-the-api/). To run experiments in WhatsApp with
+Turn.io, see [Integrate Evidential with Messaging Platforms](/guides/integrate-with-messaging-platforms/).

@@ -1,21 +1,24 @@
 ---
-title: "How Evidential works"
+title: "How Evidential Works"
 sidebar:
   order: 1
 ---
 
-Evidential helps your organization implement experiments.
+Evidential helps your organization run experiments. You design the experiment in Evidential. Your
+application, or a messaging platform, delivers the treatment variation (**arm**) each participant is
+assigned to.
 
-We provide:
+You get:
 
-- a friendly UI for you to design, validate, execute, and analyze experiments.
-- an [integration API](/api/) for your developers to integrate the treatments with your application.
-- built-in integrations with [messaging platforms](/guides/integrate-with-messaging-platforms/), so treatments can be
-    delivered over your existing chat channels.
+- A UI to design, check, run, and analyze experiments.
+- An [API](/api/) your developers use to request assignments and, for some designs, report outcomes.
+- Built-in integrations with [messaging platforms](/guides/integrate-with-messaging-platforms/), so
+each treatment can go out on a chat channel you already use.
 
-## Responsibility Diagram
+Outcomes reach Evidential in one of two ways. **Push** means your application reports each outcome. **Pull** means Evidential reads outcomes from your data warehouse. Assignment is separate from both: your application asks Evidential which arm a participant should be in. See [Experiment design types](/concepts/experiment-design-types/) for which designs use which path.
 
-The diagram below illustrates the lifecycle of an experiment. The blue boxes describe Evidential's role in an
-integration.
+## How an Experiment Runs
+
+The diagram below is the life of an experiment. The blue boxes are Evidential's part of the integration.
 
 ![Architecture Diagram](./architecture.png)

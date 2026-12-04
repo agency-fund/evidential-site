@@ -358,7 +358,7 @@ h1[style*="--nb-h1-size"]::after {
   font-size: 1rem;
   line-height: 1.7;
 }
-.nb-md-intro :where(h2) {
+.nb-md.nb-md-intro h2 {
   margin: 2.25rem 0 0.75rem;
   color: var(--ev-heading);
   font-size: 1.375rem;
@@ -366,23 +366,32 @@ h1[style*="--nb-h1-size"]::after {
   font-weight: 700;
   letter-spacing: -0.015em;
 }
-.nb-md-intro :where(h3) {
+.nb-md.nb-md-intro h3 {
   margin: 1.75rem 0 0.5rem;
   color: var(--ev-heading);
   font-size: 1.125rem;
   font-weight: 650;
 }
-.nb-md-intro :where(p, ul, ol, pre) {
+.nb-md.nb-md-intro :is(p, ul, ol, pre) {
   margin: 0 0 1rem;
 }
-.nb-md-intro :where(ul) {
+.nb-md.nb-md-intro > :first-child {
+  margin-top: 0;
+}
+.nb-md.nb-md-intro > :last-child {
+  margin-bottom: 0;
+}
+.nb-md.nb-md-intro ul {
   padding-inline-start: 1.25rem;
   list-style: disc;
 }
-.nb-md-intro :where(li) {
+.nb-md.nb-md-intro li {
   margin: 0.375rem 0;
 }
-.nb-md-intro :where(pre) {
+.nb-md.nb-md-intro li > p {
+  margin: 0;
+}
+.nb-md.nb-md-intro pre {
   overflow-x: auto;
   padding: 0.875rem 1rem;
   border: 1px solid var(--nb-border);
@@ -392,7 +401,7 @@ h1[style*="--nb-h1-size"]::after {
   font-size: 0.8125rem;
   line-height: 1.6;
 }
-.nb-md-intro :where(pre code) {
+.nb-md.nb-md-intro pre code {
   background: none;
   padding: 0;
   color: inherit;
