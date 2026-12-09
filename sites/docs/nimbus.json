@@ -1,8 +1,15 @@
 {
   "$schema": "https://nimbus-docs.com/schema/nimbus.json",
   "version": "0.9.0",
-  "lastReviewedNimbusVersion": "0.20.0",
+  "lastReviewedNimbusVersion": "0.20.2",
   "templatesTag": "templates-v0.9.0",
+  "templatesTagByFile": {
+    "src/components/ui/aside/Aside.astro": "templates-v0.9.1",
+    "src/components/ui/search/providers/pagefind.ts": "templates-v0.9.1",
+    "src/components/ui/toc/MobileTOC.astro": "templates-v0.9.1",
+    "src/styles/globals.css": "templates-v0.9.1",
+    "src/styles/prose.css": "templates-v0.9.1"
+  },
   "variant": "empty",
   "registry": "https://nimbus-docs.com/registry",
   "install": {
@@ -28,7 +35,7 @@
     {
       "slug": "collapsible",
       "type": "registry:ui",
-      "version": "0.20.0",
+      "version": "0.20.2",
       "source": "https://nimbus-docs.com/registry",
       "hash": "sha256:b0e52e1cb2631065fe013b1171be0970ced4bf8fa7658c1b7cba60c01fe18d45",
       "files": [
@@ -70,7 +77,7 @@
     {
       "slug": "variants",
       "type": "registry:lib",
-      "version": "0.20.0",
+      "version": "0.20.2",
       "source": "https://nimbus-docs.com/registry",
       "hash": "sha256:365f84131a9c99f3a9b5ce68b006f748f3c6574b53962fb25b554c1b86f40b2b",
       "files": [
@@ -83,7 +90,7 @@
     {
       "slug": "badge",
       "type": "registry:ui",
-      "version": "0.20.0",
+      "version": "0.20.2",
       "source": "https://nimbus-docs.com/registry",
       "hash": "sha256:e669f897502627072821658493c11d68aba00af5c0a4856d7f1b2badb8c8ac40",
       "files": [
@@ -98,7 +105,7 @@
     {
       "slug": "switch",
       "type": "registry:ui",
-      "version": "0.20.0",
+      "version": "0.20.2",
       "source": "https://nimbus-docs.com/registry",
       "hash": "sha256:ec3464b54159e7019d2743ff4830973e1f2b2bb846818308a1d562d945700c59",
       "files": [
@@ -115,7 +122,7 @@
     {
       "slug": "shortcuts",
       "type": "registry:lib",
-      "version": "0.20.0",
+      "version": "0.20.2",
       "source": "https://nimbus-docs.com/registry",
       "hash": "sha256:363e496bcc575d18c4215cdd6de0d97ef5e1e34bda592469517869ee5bd8e2e6",
       "files": [
@@ -134,7 +141,7 @@
     {
       "slug": "sidebar",
       "type": "registry:ui",
-      "version": "0.20.0",
+      "version": "0.20.2",
       "source": "https://nimbus-docs.com/registry",
       "hash": "sha256:5e8e17a56324f6b009552cf18c11b7b395b12f73c887fb6e57d1da0e4f42cd1d",
       "files": [
@@ -159,7 +166,7 @@
     {
       "slug": "api-sidebar",
       "type": "registry:ui",
-      "version": "0.20.0",
+      "version": "0.20.2",
       "source": "https://nimbus-docs.com/registry",
       "hash": "sha256:79c90373ceff15ae1c76d4d0a9fb0b7fd3a54a9c499982770dfb913e41b2617e",
       "files": [
@@ -184,7 +191,7 @@
     {
       "slug": "api-field-row",
       "type": "registry:ui",
-      "version": "0.20.0",
+      "version": "0.20.2",
       "source": "https://nimbus-docs.com/registry",
       "hash": "sha256:05ff34ee42a37f9e3112e23412db95b26893a2c098f5630ebabacd808947fff9",
       "files": [
@@ -228,7 +235,7 @@
     {
       "slug": "api-code-rail",
       "type": "registry:ui",
-      "version": "0.20.0",
+      "version": "0.20.2",
       "source": "https://nimbus-docs.com/registry",
       "hash": "sha256:e8a8106063fcbcd899d35adea042639494c19aba64e7a320f6f0e52bde127be4",
       "files": [
@@ -247,7 +254,7 @@
     {
       "slug": "banner",
       "type": "registry:ui",
-      "version": "0.20.0",
+      "version": "0.20.2",
       "source": "https://nimbus-docs.com/registry",
       "hash": "sha256:e7c7b0260d3743dc377270439f9ee99735ccf34009aadbe106017b25fb22b09b",
       "files": [
@@ -264,7 +271,7 @@
     {
       "slug": "breadcrumbs",
       "type": "registry:ui",
-      "version": "0.20.0",
+      "version": "0.20.2",
       "source": "https://nimbus-docs.com/registry",
       "hash": "sha256:fa5d5138ce25392e153a3725f5fbd24d17a7c51c41d2175ab98a80dafec71a36",
       "files": [
@@ -279,7 +286,7 @@
     {
       "slug": "page-actions",
       "type": "registry:ui",
-      "version": "0.20.0",
+      "version": "0.20.2",
       "source": "https://nimbus-docs.com/registry",
       "hash": "sha256:20d15a7341cd65193c30398994ae905c15e41ef1adce1dc3ad89e851374be252",
       "files": [
@@ -296,7 +303,7 @@
     {
       "slug": "pagination",
       "type": "registry:ui",
-      "version": "0.20.0",
+      "version": "0.20.2",
       "source": "https://nimbus-docs.com/registry",
       "hash": "sha256:54f9a55d82de56f1ed306b220ad42c6dba7068766e90b6b524564fd77f16a0b3",
       "files": [
@@ -317,9 +324,9 @@
     {
       "slug": "toc",
       "type": "registry:ui",
-      "version": "0.20.0",
+      "version": "0.20.2",
       "source": "https://nimbus-docs.com/registry",
-      "hash": "sha256:9aef7a0a7f5c224a686ebdb31c4a565384561eccaf41ec6b559c75cfb95b7144",
+      "hash": "sha256:8486a2d7d9297a0d68b7a4fe90440ac5017cefd4da7faf977a72bade53d6a58f",
       "files": [
         "src/components/ui/toc/MobileTOC.astro",
         "src/components/ui/toc/TOC.astro",
@@ -328,7 +335,7 @@
         "src/components/ui/toc/toc.client.ts"
       ],
       "fileHashes": {
-        "src/components/ui/toc/MobileTOC.astro": "sha256:022163257a3948b05a6296e26d97ffdaf1d562bfadb279cbfd8af1c69ba42c68",
+        "src/components/ui/toc/MobileTOC.astro": "sha256:794c9ee350fb979ed396df98992f7f909dc1bbefb80768d9c0cca622633ca810",
         "src/components/ui/toc/TOC.astro": "sha256:3572cbaa7d4981cf9085edca176b329d7c27bdce9e3c872941d462d4ec1fc145",
         "src/components/ui/toc/index.ts": "sha256:110fcf03764bee6f39c081cea6bb46a34bae7ffda2181b39f32f9fad47e3a763",
         "src/components/ui/toc/mobile-toc.client.ts": "sha256:c67703977f51ed149c751f709f48c4955896684df2435528c10479ae3233b9e6",
@@ -338,7 +345,7 @@
     {
       "slug": "popover",
       "type": "registry:ui",
-      "version": "0.20.0",
+      "version": "0.20.2",
       "source": "https://nimbus-docs.com/registry",
       "hash": "sha256:1e9c5da6177a5cd296f2fcd3be00b3ff25dca92eb5259bf5f9f938b9784c929d",
       "files": [
@@ -359,7 +366,7 @@
     {
       "slug": "version-switcher",
       "type": "registry:ui",
-      "version": "0.20.0",
+      "version": "0.20.2",
       "source": "https://nimbus-docs.com/registry",
       "hash": "sha256:b12bbdb26b876403cddd83472c7a75653041c1722e0a283cfae4b09afd3118d2",
       "files": [
@@ -376,9 +383,9 @@
     {
       "slug": "api-layout",
       "type": "registry:ui",
-      "version": "0.20.0",
+      "version": "0.20.2",
       "source": "https://nimbus-docs.com/registry",
-      "hash": "sha256:1f793b015ad500f394c75bb2cff4f007872fdbaa23e30cddcab2fd9b0f427781",
+      "hash": "sha256:98a9cd649ae163c147ac5596b967270e7d5b586d90dac92a2fb92617d2175db4",
       "files": [
         "src/components/ui/api-layout/ApiBody.astro",
         "src/components/ui/api-layout/ApiEndpointCard.astro",
@@ -398,7 +405,7 @@
         "src/components/ui/api-layout/ApiEndpointCard.astro": "sha256:d73eadf304efa8bc6306fbca3c34723adcc48f5d80ee32a3744359a55d594967",
         "src/components/ui/api-layout/ApiHome.astro": "sha256:dfa84efb3d494ca035173c3bf52593f5d67580316af3a5e28e2c3dc5e14c8ff9",
         "src/components/ui/api-layout/ApiHomeChunk.astro": "sha256:cef7d05de7afe020533d99caf47dd4d6af3f5d00f9221570d11bfcd649bee479",
-        "src/components/ui/api-layout/ApiLayout.astro": "sha256:48d852e42087cdab28871a08ef52bc238e12cdcffc0a285426c27b81a56e4902",
+        "src/components/ui/api-layout/ApiLayout.astro": "sha256:9dac84f32d91323ee439912be32565631029f03f9406ab7c7964f4035015074e",
         "src/components/ui/api-layout/ApiOperationList.astro": "sha256:583e40d40d7f03eaa81a276513f2ae80eeec176026277fb092f587913e7d893c",
         "src/components/ui/api-layout/ApiScalarType.astro": "sha256:6d5b215a2c673b331a786f6b953b5d24a078174ba10507ed5d3235c2063c5421",
         "src/components/ui/api-layout/auth.ts": "sha256:75cdef80737924594a2516060ba99975a500d676a1c972b1684813b41aa59c39",
