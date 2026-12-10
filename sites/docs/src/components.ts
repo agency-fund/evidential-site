@@ -9,6 +9,7 @@ import { Aside } from "./components/ui/aside";
 import { Badge } from "./components/ui/badge";
 import { Card } from "./components/ui/card";
 import { CardGrid } from "./components/ui/card-grid";
+import { CodeGroup } from "./components/ui/code-group";
 import { PackageManagers } from "./components/ui/package-managers";
 import { Step, Steps } from "./components/ui/steps";
 import { Tabs, TabItem } from "./components/ui/tabs";
@@ -21,6 +22,7 @@ export const components = {
   Badge,
   Card,
   CardGrid,
+  CodeGroup,
   PackageManagers,
   Step,
   Steps,
