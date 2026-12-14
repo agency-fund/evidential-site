@@ -34,10 +34,30 @@ Months with changes relevant to those who run their own Evidential instance also
 <Tabs>
 <TabItem label="App & API">
 
+#### Dec 6 – 12, 2026
+
+- 📣 **New:** Send feedback from the side panel, with optional tags ([BE#428](https://github.com/agency-fund/evidential-be/pull/428), [FE#346](https://github.com/agency-fund/evidential-fe/pull/346))
+- 📣 **New:** Update MAB and CMAB arms on demand from the experiment page or `POST /v1/experiments/{experiment_id}/arms/update` ([BE#421](https://github.com/agency-fund/evidential-be/pull/421), [FE#342](https://github.com/agency-fund/evidential-fe/pull/342))
+- MAB and CMAB arms update every `update_frequency_hours` (default 4), not as each outcome arrives ([BE#421](https://github.com/agency-fund/evidential-be/pull/421), [FE#342](https://github.com/agency-fund/evidential-fe/pull/342))
+- Design specs that list a stratum more than once are rejected ([BE#432](https://github.com/agency-fund/evidential-be/pull/432))
+- Forest plot stats table widens to fit arm names ([FE#347](https://github.com/agency-fund/evidential-fe/pull/347))
+- 🛠️ **Fix:** Concurrent duplicate assignment requests no longer return a 422 ([BE#433](https://github.com/agency-fund/evidential-be/pull/433))
+- 🛠️ **Fix:** Assignments CSV handles strata named like its columns or longer than 63 bytes ([BE#432](https://github.com/agency-fund/evidential-be/pull/432))
+- 🛠️ **Fix:** Long-running webhook deliveries could get stuck or be sent again ([BE#434](https://github.com/agency-fund/evidential-be/pull/434))
+- 🛠️ **Fix:** Arms follow the design's order in the experiment details table and plots ([FE#347](https://github.com/agency-fund/evidential-fe/pull/347))
+- 🛠️ **Fix:** Creating an experiment shows design validation errors on the page ([FE#347](https://github.com/agency-fund/evidential-fe/pull/347))
+
 #### Dec 1 – 5, 2026
 
 - 📣 **New:** One-time metric toggle after the power check step in the experiment wizard ([FE#315](https://github.com/agency-fund/evidential-fe/pull/315))
 - Frequentist forest plots always place the reference line on an x-axis tick ([FE#343](https://github.com/agency-fund/evidential-fe/pull/343))
+
+</TabItem>
+<TabItem label="Self-hosting">
+
+#### Dec 6 – 12, 2026
+
+- 📣 **New:** Privileged users can review, resolve, and delete feedback under Manage Feedback ([BE#428](https://github.com/agency-fund/evidential-be/pull/428), [FE#346](https://github.com/agency-fund/evidential-fe/pull/346))
 
 </TabItem>
 </Tabs>
