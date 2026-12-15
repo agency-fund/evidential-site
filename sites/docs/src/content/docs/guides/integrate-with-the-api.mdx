@@ -25,19 +25,23 @@ sequenceDiagram
         rect rgb(230, 255, 255)
             Note over U, E: initial setup
             U ->> E: Add data source
-            U ->> E: Add webhook
+            opt if you want notifications
+                U ->> E: Add webhook
+            end
             U ->> E: Create a data source API key
         end
         Note over U, E: experiment setup
-        U ->> E: design and commit experiment
+        U ->> E: design and create experiment
         alt for external assignment post-processing
             U ->> E: download CSV
         end
 
     end
     Note over E, CBE: Processing Webhook POST & Fetch Assignments
-    E ->>+ CBE: notify via POST to webhook
-    CBE -->>- E: status_code: 200
+    opt if you added a webhook
+        E ->>+ CBE: notify via POST to webhook
+        CBE -->>- E: status_code: 200
+    end
     CBE ->> E: fetch metadata <br> GET /v1/experiments/{experiment_id}
     alt bulk assignment fetch
         CBE ->> E: GET /v1/experiments/{experiment_id}/assignments
@@ -57,11 +61,10 @@ sequenceDiagram
    Add a data source representing your data warehouse, which should contain a table or view with the
    participant data. One data source can be used by many experiments.
 
-1. **Add a webhook**
+1. **Add a webhook (optional)**
 
-   [From Settings > Webhooks] A webhook is how Evidential tells your backend that something happened.
-   Your backend exposes an endpoint Evidential can POST to. Check that the
-   `Webhook-Token` header matches the shared secret before you act on the request.
+   To have Evidential notify your backend when an experiment is created, add a webhook from **Settings**. See
+   [Integrate Evidential with Your Workflow](/guides/integrate-with-your-workflow/) for handling and debugging webhooks.
 
 1. **Create an API key**
 
@@ -70,32 +73,19 @@ sequenceDiagram
    Listing that data source's experiments also needs the `Datasource-ID` header. Copy both from the
    data source page.
 
-1. **Commit the experiment**
+1. **Create the experiment**
 
-   When a member commits an experiment, Evidential notifies your backend through the webhook. The history of
-   `experiment.created` webhooks is on the webhook's page in Evidential, which helps
-   troubleshoot issues.
+   When a member creates an experiment, Evidential notifies your backend through the webhook, if you added one.
 
 1. **Export assignments as CSV (optional)**
 
-   For a Preassigned experiment, you may export a CSV of assignments and strata as soon as the
-   experiment is committed.  You can load that file into another system, or use it in your own
+   For a Preassigned A/B experiment, you may export a CSV of assignments and strata as soon as the
+   experiment is created.  You can load that file into another system, or use it in your own
    analysis. Other experiment types can export assignments the same way as participants are added.
-
-1. **Receive notifications**
-
-   Your backend needs an endpoint that accepts the JSON payload Evidential POSTs to the webhook.
-   The body for each notification type is described on the webhook's Info popup.
-
-1. **Acknowledge the webhook**
-
-   Your backend should return a success status (200–299). You can see whether a delivery succeeded
-   under `webhook.sent` in Recent Events.  If the endpoint does not return a 2xx status, Evidential
-   retries with exponential backoff.
 
 1. **Fetch experiment metadata**
 
-   Fetch the committed experiment before you start assigning participants. Use the start and end dates to decide
+   Fetch the experiment before you start assigning participants. Use the start and end dates to decide
    when your application should request assignments. For an Online A/B experiment with filters, the
    metadata lists the fields to send with each assignment request.
 
@@ -103,7 +93,7 @@ sequenceDiagram
 
    Besides the CSV export in the UI, you can export every assignment so far through the API, as CSV or
    JSON. Your backend can then see which `participant_id` is in which arm.
-   For example with a Preassigned experiment, you might map those IDs to phone numbers before the
+   For example with a Preassigned A/B experiment, you might map those IDs to phone numbers before the
    start date and store the arm ID on each user profile, so the chat flow follows the assigned arm.
 
 1. **Look up individual assignments**

@@ -1,0 +1,325 @@
+---
+title: "Integrate Evidential with Your Workflow"
+description: Start your own automation when an experiment is created, and use the Experiments API to sync assignments and feed dashboards.
+sidebar:
+  order: 3
+---
+
+Once your team runs experiments regularly, your systems can keep up with Evidential automatically: start work when
+an experiment is created, load its assignments, and feed your dashboards. This guide shows how to do that with
+webhooks and a few Experiments API endpoints.
+
+## Before You Start
+
+You'll need:
+
+- A **data source API key** for the data source your experiments use. Every request sends it in the `X-API-Key`
+  header. Listing experiments also needs the data source's ID in the `Datasource-ID` header. Copy both from the data
+  source's page in Evidential.
+- An **HTTPS endpoint** on your infrastructure that Evidential can reach from the internet, if you'll use webhooks.
+
+The examples use `https://api.evidential.dev`, Evidential's hosted API. Every endpoint is documented in the
+[API reference](/api/).
+
+## Get Notified When an Experiment Is Created
+
+When a member creates an experiment, Evidential can send a webhook: an HTTP `POST` to your endpoint. The event is named
+`experiment.created`. By then the design is final and, for a Preassigned A/B experiment, every assignment exists, so
+it's a good moment to load assignments into your application or add the experiment to a dashboard.
+
+<Steps>
+<Step title="Add a webhook">
+
+In Evidential, open **Settings** and click **Add Webhook** in the **Webhooks** section. Enter a **Name** and your
+endpoint's **URL**, then click **Create**. Copy the **Authentication Token** into your secret store. You can see it
+again later in the **Webhooks** table.
+
+</Step>
+<Step title="Choose the webhook for each experiment">
+
+A webhook only fires for experiments that selected it. When you create an experiment, select the webhook under
+**Webhooks**.
+
+</Step>
+<Step title="Handle the request">
+
+Evidential sends a JSON body and a `Webhook-Token` header holding your authentication token:
+
+```http
+POST /hooks/evidential HTTP/1.1
+Content-Type: application/json
+Webhook-Token: <your authentication token>
+
+{
+  "type": "experiment.created",
+  "organization_id": "<organization ID>",
+  "datasource_id": "<data source ID>",
+  "experiment_id": "<experiment ID>",
+  ...
+}
+```
+
+The body tells you *which* experiment was created, not what's in it. To get the details, fetch
+[the experiment's design](/api/experiments/retrieve/) with your API key.
+
+Your handler should:
+
+- **Check the token** before doing anything else, and reject a request whose `Webhook-Token` doesn't match.
+- **Respond within 10 seconds** with a `2xx` status. Evidential retries the notification if your system is down or
+  returns any other status. We recommend responding with a `2xx` status immediately and enqueueing the work for
+  handling in a thread or job queue.
+- **Handle repeats.** Retries and manual resends can deliver the same notification more than once. Treat each
+  notification as a prompt to fetch the experiment's latest details from Evidential, and key your work on
+  `experiment_id` so that a repeat updates what you already stored.
+
+### Examples
+
+<CodeGroup titles={["Python (FastAPI)", "Python (Flask)", "Node.js (Express)"]}>
+
+```python
+import hmac
+import os
+
+import httpx2
+from fastapi import BackgroundTasks, FastAPI, Header, HTTPException, Request
+
+EVIDENTIAL_API = "https://api.evidential.dev/v1"
+API_KEY = os.environ["EVIDENTIAL_API_KEY"]
+WEBHOOK_TOKEN = os.environ["EVIDENTIAL_WEBHOOK_TOKEN"]
+
+app = FastAPI()
+
+
+@app.post("/hooks/evidential")
+async def evidential_webhook(
+    request: Request,
+    background_tasks: BackgroundTasks,
+    webhook_token: str = Header(default=""),  # Reads the Webhook-Token header.
+):
+    if not hmac.compare_digest(webhook_token.encode(), WEBHOOK_TOKEN.encode()):
+        raise HTTPException(status_code=401)
+
+    event = await request.json()
+    if event.get("type") == "experiment.created":
+        # Runs after the response is sent, so Evidential gets its 2xx right away.
+        background_tasks.add_task(sync_experiment, event["experiment_id"])
+    return {"ok": True}
+
+
+def sync_experiment(experiment_id: str) -> None:
+    # Build the URL from experiment_id and a base URL you trust, so your API key
+    # never goes to an address taken from the request body.
+    response = httpx2.get(
+        f"{EVIDENTIAL_API}/experiments/{experiment_id}",
+        headers={"X-API-Key": API_KEY},
+        timeout=30,
+    )
+    response.raise_for_status()
+    experiment = response.json()
+    ...
+```
+
+```python
+import hmac
+import os
+
+import httpx2
+from flask import Flask, abort, request
+
+EVIDENTIAL_API = "https://api.evidential.dev/v1"
+API_KEY = os.environ["EVIDENTIAL_API_KEY"]
+WEBHOOK_TOKEN = os.environ["EVIDENTIAL_WEBHOOK_TOKEN"]
+
+app = Flask(__name__)
+
+
+@app.post("/hooks/evidential")
+def evidential_webhook():
+    webhook_token = request.headers.get("Webhook-Token", "")
+    if not hmac.compare_digest(webhook_token.encode(), WEBHOOK_TOKEN.encode()):
+        abort(401)
+
+    event = request.get_json()
+    if event.get("type") == "experiment.created":
+        # In production, hand the work to your own job queue instead.
+        sync_experiment(event["experiment_id"])
+    return {"ok": True}
+
+
+def sync_experiment(experiment_id: str) -> None:
+    # Build the URL from experiment_id and a base URL you trust, so your API key
+    # never goes to an address taken from the request body.
+    response = httpx2.get(
+        f"{EVIDENTIAL_API}/experiments/{experiment_id}",
+        headers={"X-API-Key": API_KEY},
+        timeout=5,
+    )
+    response.raise_for_status()
+    experiment = response.json()
+    ...
+```
+
+```javascript
+const crypto = require("node:crypto");
+const express = require("express");
+
+const EVIDENTIAL_API = "https://api.evidential.dev/v1";
+const API_KEY = process.env.EVIDENTIAL_API_KEY;
+const WEBHOOK_TOKEN = Buffer.from(process.env.EVIDENTIAL_WEBHOOK_TOKEN);
+
+const app = express();
+
+app.post("/hooks/evidential", express.json(), (req, res) => {
+  const token = Buffer.from(req.get("Webhook-Token") ?? "");
+  // timingSafeEqual throws if the lengths differ, so check them first.
+  if (token.length !== WEBHOOK_TOKEN.length || !crypto.timingSafeEqual(token, WEBHOOK_TOKEN)) {
+    return res.sendStatus(401);
+  }
+
+  const event = req.body ?? {};
+  // Respond first, so Evidential gets its 2xx right away.
+  res.json({ ok: true });
+
+  if (event.type === "experiment.created") {
+    // Work in flight is lost if the process restarts, so in production,
+    // hand it to your own job queue instead.
+    syncExperiment(event.experiment_id).catch((err) => console.error(err));
+  }
+});
+
+async function syncExperiment(experimentId) {
+  // Build the URL from experimentId and a base URL you trust, so your API key
+  // never goes to an address taken from the request body.
+  const response = await fetch(
+    `${EVIDENTIAL_API}/experiments/${encodeURIComponent(experimentId)}`,
+    { headers: { "X-API-Key": API_KEY }, signal: AbortSignal.timeout(30_000) },
+  );
+  if (!response.ok) throw new Error(`Evidential returned ${response.status}`);
+  const experiment = await response.json();
+}
+
+app.listen(3000);
+```
+
+</CodeGroup>
+
+</Step>
+</Steps>
+
+## Rotate the Authentication Token
+
+If the authentication token may have been exposed, regenerate it. In the **Webhooks** table on the **Settings** page,
+click the lock button next to the webhook, then click **Regenerate**. The new token takes effect immediately.
+
+## Debug Webhooks with Recent Events
+
+The **Recent Events** table on the **Settings** page lists your organization's events, newest first. Creating an
+experiment adds an `experiment.created` row, and each delivery attempt adds a `webhook.sent` row whose summary ends in
+*(success)* or *(failed)*.
+
+- **See what happened.** Hover over a `webhook.sent` row to see the request Evidential sent and the response: your
+  endpoint's status code, or the error. The token is masked.
+- **Send it again.** After you fix your endpoint, click the **Resend** button on the row to send the same request
+  again.
+- **Expect retries.** After a failure, Evidential tries again up to 10 times, waiting longer between attempts, for
+  about two hours in all. Each attempt adds its own row.
+
+Common failures:
+
+| Summary or response                           | What to check                                                                                                          |
+| --------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------- |
+| `Failed to resolve hostname from webhook URL` | The hostname needs a public IPv4 address (an `A` record). Evidential doesn't deliver to private or internal addresses. |
+| `status=401` or `status=403`                  | Your handler rejected the token. Check that it compares against the current token.                                     |
+| A timeout or connection error                 | Your endpoint took longer than 10 seconds or wasn't reachable. Respond first and do the work afterward.                |
+
+## Use the Experiments API in Your Workflow
+
+These endpoints are useful for automation beyond assigning participants. Each needs your data source API key in the
+`X-API-Key` header.
+
+### Collect Assignments After an Experiment Ends
+
+[List an experiment's assignments](/api/assignments/list/) returns every assignment so far as JSON: each
+participant's `participant_id`, `arm_id`, `arm_name`, and `created_at`, plus strata values and, for bandits, outcomes.
+Use it to join arms to your own records for reporting.
+
+```bash
+curl https://api.evidential.dev/v1/experiments/<experiment ID>/assignments \
+  --header 'X-API-Key: <your API key>'
+```
+
+The response grows with the experiment, so read it as a stream, or use the CSV export below.
+
+### Load Assignments into Another System
+
+[Export an experiment's assignments as CSV](/api/assignments/export-csv/) returns the same file as **Download
+Assignments CSV** in Evidential: `participant_id`, `cluster_key` for cluster-randomized experiments, `arm_id`,
+`arm_name`, `created_at`, and one column per stratum. Use it to batch-import a Preassigned A/B experiment's arms into
+your application or messaging platform before the start date.
+
+```bash
+curl https://api.evidential.dev/v1/experiments/<experiment ID>/assignments/csv \
+  --header 'X-API-Key: <your API key>' \
+  --output assignments.csv
+```
+
+### Build a Dashboard
+
+[List experiments](/api/experiments/list/) returns the experiments on a data source, newest first, with each one's
+design and state.
+
+```bash
+curl https://api.evidential.dev/v1/experiments \
+  --header 'X-API-Key: <your API key>' \
+  --header 'Datasource-ID: <data source ID>'
+```
+
+A scheduled job that calls this and stores the results gives your dashboard every experiment's name, type, dates,
+decision, and impact.
+
+### Check Whether an Experiment Is Running
+
+[Get an experiment's design](/api/experiments/retrieve/) returns one experiment. These fields describe
+its state:
+
+- `design_spec.start_date` and `design_spec.end_date` bound when it runs.
+- `stopped_assignments_at` is set once the experiment stops taking new participants, and `stopped_assignments_reason`
+  says why: `preassigned`, `end_date`, `manual`, or `target_n`.
+
+For example, to check whether an experiment is running, and whether it's still taking new participants:
+
+<CodeGroup titles={["Python", "JavaScript"]}>
+
+```python
+from datetime import datetime, timezone
+
+
+def is_running(experiment: dict) -> bool:
+    spec = experiment["design_spec"]
+    now = datetime.now(timezone.utc)
+    start = datetime.fromisoformat(spec["start_date"])
+    end = datetime.fromisoformat(spec["end_date"])
+    return start <= now < end
+
+
+def is_taking_new_participants(experiment: dict) -> bool:
+    # A Preassigned A/B experiment has stopped_assignments_at set from the start.
+    return is_running(experiment) and experiment["stopped_assignments_at"] is None
+```
+
+```javascript
+function isRunning(experiment) {
+  const spec = experiment.design_spec;
+  const now = Date.now();
+  const start = Date.parse(spec.start_date);
+  const end = Date.parse(spec.end_date);
+  return start <= now && now < end;
+}
+
+function isTakingNewParticipants(experiment) {
+  // A Preassigned A/B experiment has stopped_assignments_at set from the start.
+  return isRunning(experiment) && experiment.stopped_assignments_at === null;
+}
+```
+
+</CodeGroup>

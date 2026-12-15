@@ -1,0 +1,206 @@
+---
+title: "Participant Table Design"
+description: How to shape the database table Evidential reads, and how those choices affect your experiments.
+sidebar:
+  order: 6
+---
+
+Every experiment that reads outcomes from your database starts from a table or view with one row per
+participant. We call it the **participant table**. Evidential reads it to decide who's eligible, to balance the arms,
+and to measure what happened.
+
+When you're designing your database, a few choices about that table decide how much untangling the integration needs
+later. This page explains those choices and how they affect your experiments.
+
+## How Evidential Uses Your Table
+
+Each field you pick for an experiment plays one of four roles:
+
+- **Participant ID** identifies each row. Evidential stores it with each assignment, and your application can send it
+  when it asks which arm someone is in.
+- **Filters** decide who's eligible, such as *country is Kenya*.
+- **Strata** are fields Evidential balances across arms when it randomizes.
+- **Metrics** are the outcomes Evidential compares between arms.
+
+Evidential only reads the table. Evidential runs analysis queries inside your database and saves the aggregated
+results for you to view in the Evidential application.
+
+Here's a participant table that follows the advice on this page:
+
+| `participant_id`                       | `country_iso2` | `signup_month` | `completed_course` | `sessions_attended` |
+| -------------------------------------- | -------------- | -------------- | ------------------ | ------------------- |
+| `3f9c2a7e-8b41-4d6a-9e52-1c7b0d4f8a13` | KE             | 2026-03-01     | true               | 7                   |
+| `a1d84e05-6c2f-4b9e-8f37-52e9c0b6d7a4` | KE             | 2026-04-01     | false              | 2                   |
+| `e7b3f619-0d5a-4c82-b1e4-9a6f2c8d3e50` | UG             | 2026-03-01     | true               | 11                  |
+
+## The Participant ID Field
+
+The participant ID is the thread that binds an experiment participant to the metrics and outcomes. Evidential uses the
+unique participant ID to map participants to treatment assignments, and to analyze outcomes during and after an
+experiment.
+
+### Use an Identifier Type
+
+Evidential accepts integer, bigint, UUID, and text fields as participant IDs. These types work well because their
+values can be made unique and compared reliably. Giving every participant a unique ID also helps the rest of your
+application.
+
+Timestamps, decimals, and floating-point numbers can't be participant IDs. Two people can share a timestamp, and
+decimal and floating-point values can round or print differently from one system to the next.
+
+### Make It Unique
+
+Make the participant ID the table's primary key, or add a unique constraint. If two rows share an ID, one ID stands for
+two people, and their assignment and outcomes get mixed together.
+
+If you expose the table through a view, check that whatever the view selects from is still one row per participant. A
+join can quietly duplicate rows.
+
+### Mark It NOT NULL
+
+A null participant ID doesn't say who the participant is, so Evidential can't assign it. Many databases make columns
+nullable by default, so declare the column `NOT NULL` rather than relying on the data happening to have no nulls.
+
+### Prefer Values Without Meaning
+
+A random value (such as a UUID) or a unique auto-incrementing ID tells nobody anything about the person behind it.
+These make good participant IDs because they are unique and don't help anyone connect a participant to personally
+identifiable information (PII).
+
+Values that have meaning are poor choices for participant IDs. For example, an email address or phone number
+identifies the person directly. It's usually a bad idea to share meaningful unique identifiers with third parties.
+
+:::tip
+If you must use a value that has meaning, be sure to store it in one canonical form. `X@example.com` and
+`x@example.com` look the same to a person but are different IDs to a computer. Phone numbers have the same problem:
+with or without `+`, with or without a country code, with or without spaces. Pick one format, such as lowercase emails
+and E.164 phone numbers (`+254712345678`), and convert every value to it before it reaches the table.
+:::
+
+### Don't Rely on a Plain Hash
+
+Hashing a value hides it only when the original is hard to guess. Phone numbers aren't: there are few enough of them
+that someone can hash every possible number and look yours up. So `SHA256(whatsapp_phone_number)` protects about as
+well as the phone number itself.
+
+If the only identifier you have is a value with meaning, use one of these approaches instead of a plain hash:
+
+- **Add a random ID.** Give each participant a random UUID, store it in your own system, and use it with Evidential. A
+  field named something like `evidential_participant_id` makes its purpose clear.
+- **Use a keyed hash.** If you need an ID you can recompute from the original value, use a keyed hash such as HMAC with
+  a secret key that stays in your systems. Without the key, nobody can rebuild the mapping.
+
+## Filters, Strata, and Metrics
+
+### Filters
+
+Filters work on most column types. **includes** and **excludes** work on any of them; **between** works on numbers,
+dates, and timestamps. The most useful filter fields hold a handful of categories, such as a country, treatment
+center, or program cohort, or a value you filter by range, such as a signup date. Fields with only a few distinct
+values (*low cardinality*) make good filter criteria because they can be filtered efficiently and are less likely to
+uniquely identify people.
+
+The values you choose for a filter are saved with the experiment, so don't filter on fields that hold names, email
+addresses, or other personal data. That avoids copying your participants' private information into Evidential.
+
+:::tip
+For Online A/B experiments that rely on Evidential to filter the data, your application sends each participant's filter
+values when it asks for an assignment. Choose filter fields your application will know at the time the intervention
+is delivered.
+:::
+
+Store each filter field in one canonical form. The example table above stores countries as standard two-letter
+country codes, because a country's name can be written several ways, such as Türkiye and Turkey.
+
+### Strata
+
+Stratifying on a field helps each arm get a similar mix of participants. Evidential groups a numeric stratum into four
+buckets (quartiles) and treats every other value as its own category.
+
+That makes a good categorical stratum one with only a few distinct values, such as region or gender. A field where
+every value is different, such as a name, can't be stratified. Many small categories spread participants thin and
+balance little, so a derived field often works better: signup month instead of signup date, say.
+
+Evidential stores strata values with each assignment, so keep personal data out of them too.
+
+### Metrics
+
+A metric is a yes/no or numeric field: boolean for *did it happen* (e.g. whether a participant completed a course), a
+number for *how much* (e.g. count of sessions attended). Text, dates, and timestamps can't be metrics.
+
+Because the table has one row per participant, each metric is one value per participant. If your outcomes live in an
+event log, aggregate them in a view, such as `COUNT(*)` of sessions per participant. Evidential reads the current
+values each time it takes a snapshot, so keep that view up to date while the experiment runs.
+
+## Give Evidential Only What It Needs
+
+Give Evidential credentials with read-only access to the tables or views you use with Evidential, and nothing else in
+your database.
+
+:::tip
+If your table is very wide (with many columns), consider creating a view. A view lets you expose just the
+participant ID, filter, strata, and metric fields, keep everything else out of reach, and shape the data on the way
+through: rename columns, convert types, add a keyed hash participant ID, or aggregate events into one row per
+participant.
+:::
+
+In PostgreSQL, for example, a dedicated schema and role keep the grant small:
+
+```sql
+CREATE SCHEMA evidential;
+
+CREATE VIEW evidential.participants AS
+SELECT
+  participant_id,
+  country_iso2,
+  signup_month,
+  completed_course,
+  sessions_attended
+FROM app.participants;
+
+CREATE ROLE evidential_reader LOGIN PASSWORD '...';
+GRANT USAGE ON SCHEMA evidential TO evidential_reader;
+GRANT SELECT ON evidential.participants TO evidential_reader;
+```
+
+The view runs with its owner's privileges, so `evidential_reader` can read the view without any access to
+`app.participants`.
+
+## Column Types at a Glance
+
+Here's a summary of which features can use each column type:
+
+| Type                                   | Participant ID | Filter | Stratum | Metric |
+| -------------------------------------- | -------------- | ------ | ------- | ------ |
+| Boolean                                | No             | Yes    | Yes     | Yes    |
+| Text                                   | Yes            | Yes    | Yes     | No     |
+| UUID                                   | Yes            | Yes    | Yes     | No     |
+| Integer, bigint                        | Yes            | Yes    | Yes     | Yes    |
+| Double precision (float)               | No             | Yes    | Yes     | Yes    |
+| Numeric (decimal)                      | No             | Yes    | Yes     | Yes    |
+| Date                                   | No             | Yes    | Yes     | No     |
+| Timestamp, with or without time zone   | No             | Yes    | Yes     | No     |
+| JSON, arrays, structs[^nested], binary | No             | No     | No      | No     |
+
+Each database names these types its own way:
+
+| Type                                 | PostgreSQL                      | BigQuery                | Redshift                   |
+| ------------------------------------ | ------------------------------- | ----------------------- | -------------------------- |
+| Boolean                              | `boolean`                       | `BOOL`                  | `BOOLEAN`                  |
+| Text                                 | `text`, `varchar`               | `STRING`                | `VARCHAR`                  |
+| UUID                                 | `uuid`                          | Store as `STRING`       | Store as `VARCHAR`         |
+| Integer, bigint                      | `smallint`, `integer`, `bigint` | `INT64`                 | `INTEGER`, `BIGINT`        |
+| Double precision (float)             | `real`, `double precision`      | `FLOAT64`               | `DOUBLE PRECISION`         |
+| Numeric (decimal)                    | `numeric`                       | `NUMERIC`, `BIGNUMERIC` | `NUMERIC`                  |
+| Date                                 | `date`                          | `DATE`                  | `DATE`                     |
+| Timestamp, with or without time zone | `timestamp`, `timestamptz`      | `DATETIME`, `TIMESTAMP` | `TIMESTAMP`, `TIMESTAMPTZ` |
+
+## Database-Specific Features
+
+### BigQuery
+
+In BigQuery, each field of a `STRUCT` column shows up as its own field, named like `parent.child`, so you can use the
+fields even though the `STRUCT` itself isn't supported.
+
+[^nested]: Evidential does support nested fields for some databases. See [Database-Specific
+    Features](#database-specific-features) for more details.
