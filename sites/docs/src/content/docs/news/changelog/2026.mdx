@@ -34,6 +34,14 @@ Months with changes relevant to those who run their own Evidential instance also
 <Tabs>
 <TabItem label="App & API">
 
+#### Dec 13 – 19, 2026
+
+- Editing a data source's connection asks for its password again ([BE#448](https://github.com/agency-fund/evidential-be/pull/448), [FE#351](https://github.com/agency-fund/evidential-fe/pull/351))
+- Experiment `start_date` and `end_date` must include a timezone ([BE#449](https://github.com/agency-fund/evidential-be/pull/449))
+- Cluster experiments are limited to 50,000 eligible clusters ([BE#431](https://github.com/agency-fund/evidential-be/pull/431))
+- 🛠️ **Fix:** Cluster sampling could include partial clusters or ignore the random seed ([BE#431](https://github.com/agency-fund/evidential-be/pull/431))
+- 🛠️ **Fix:** MAB and CMAB arm updates no longer block new assignments ([BE#444](https://github.com/agency-fund/evidential-be/pull/444))
+
 #### Dec 6 – 12, 2026
 
 - 📣 **New:** Send feedback from the side panel, with optional tags ([BE#428](https://github.com/agency-fund/evidential-be/pull/428), [FE#346](https://github.com/agency-fund/evidential-fe/pull/346))
@@ -54,6 +62,14 @@ Months with changes relevant to those who run their own Evidential instance also
 
 </TabItem>
 <TabItem label="Self-hosting">
+
+#### Dec 13 – 19, 2026
+
+- ❗️ **Needs action:** Set `XNGIN_PUBLIC_HOSTNAME`; development defaults now require `ENVIRONMENT=dev` ([BE#446](https://github.com/agency-fund/evidential-be/pull/446))
+- 🔒 **Security:** Secrets that could reach Sentry events ([BE#445](https://github.com/agency-fund/evidential-be/pull/445))
+- 🔒 **Security:** Unsafe URLs in BigQuery service account JSON ([BE#447](https://github.com/agency-fund/evidential-be/pull/447), [FE#351](https://github.com/agency-fund/evidential-fe/pull/351))
+- 🔒 **Security:** Advisories in backend dependencies, including Pydantic ([BE#442](https://github.com/agency-fund/evidential-be/pull/442), [BE#443](https://github.com/agency-fund/evidential-be/pull/443))
+- ⛔️ **Removed:** The `AIRPLANE_MODE` setting ([BE#446](https://github.com/agency-fund/evidential-be/pull/446))
 
 #### Dec 6 – 12, 2026
 
