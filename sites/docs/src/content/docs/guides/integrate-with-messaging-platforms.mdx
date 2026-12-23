@@ -50,7 +50,7 @@ You only need to do this once for your organization.
 
 1. **Create a Turn.io API token**
 
-   In Turn.io, go to **Settings > API & Webhooks > Create a Token**.
+   In Turn.io, go to **Settings > API & Webhooks > Create Token**.
 
 1. **Add the token to Evidential**
 
@@ -59,9 +59,10 @@ You only need to do this once for your organization.
 
 1. **Install and connect the app in Turn.io**
 
-   On the Evidential **Integrations** page, download the Evidential Turn.io App. In Turn.io, go to **Apps > Installed
-   Apps > Upload app**, upload the .zip file, and click **Install app**. Then open the app's **Settings** page in
-   Turn.io and paste in the **Webhook ID** and **Webhook Auth Token**.
+   - On the Evidential **Integrations** page, download the Evidential Turn.io App.
+   - In Turn.io, go to **Apps > Installed Apps > Upload app**, upload the .zip file, and click **Upload app**.
+   - Once uploaded successfully, navigate to  **Built by you > Evidential > Install**.
+   - Then open the app's **Settings** page in Turn.io and paste in the **Webhook ID** and **Webhook Auth Token**.
 
 </Steps>
 
@@ -76,16 +77,15 @@ Do this for each experiment you run in Turn.io.
    In Evidential, open your experiment and click **Integration Guide**. Under **Configure integration for third-party
    tools**, choose a journey for each arm and click **Save**.
 
-1. **Copy the Experiment ID (and set an API key, if needed)**
+1. **Copy the Evidential API key**
 
-   In the same Integration Guide, copy the **Experiment ID**. Only needed the first time (or when switching data
-   sources): if the app doesn't have an Evidential API key for this data source yet, click **Add API Key**, copy the
-   key right away (it isn't shown again), and paste it into the Evidential app's **Settings** page in Turn.io. One key
+   In the same Integration Guide, copy the **Evidential API key**: if the app doesn't have an Evidential API key for this data source yet, click **Add API Key**, copy the
+   key right away (it isn't shown again). Then, paste it into the Evidential app's **Settings** page in Turn.io. One key
    works for every experiment on the same data source.
 
 1. **Route contacts to the experiment**
 
-   In your base journey, add a step that calls the app's `route_to_experiment` function with the Experiment ID. The
+   In your base journey in Turn.io, add a step that calls the app's `route_to_experiment` function with the Experiment ID. The
    app's **About** page in Turn.io has full instructions.
 
 1. **Record results, if needed**
