@@ -94,11 +94,14 @@ If the only identifier you have is a value with meaning, use one of these approa
 
 ### Filters
 
-Filters work on most column types. **includes** and **excludes** work on any of them; **between** works on numbers,
-dates, and timestamps. The most useful filter fields hold a handful of categories, such as a country, treatment
-center, or program cohort, or a value you filter by range, such as a signup date. Fields with only a few distinct
-values (*low cardinality*) make good filter criteria because they can be filtered efficiently and are less likely to
-uniquely identify people.
+Each filter compares one field in your participant table to one or more values. Filters work on [most column
+types](#column-types-at-a-glance).
+
+#### Choosing Filter Fields
+
+The most useful filter fields hold a handful of categories, such as a country, treatment center, or program cohort, or
+a value you filter by range, such as a signup date. Fields with only a few distinct values (*low cardinality*) make
+good filter criteria because they can be filtered efficiently and are less likely to uniquely identify people.
 
 The values you choose for a filter are saved with the experiment, so don't filter on fields that hold names, email
 addresses, or other personal data. That avoids copying your participants' private information into Evidential.
@@ -106,11 +109,23 @@ addresses, or other personal data. That avoids copying your participants' privat
 :::tip
 For Online A/B experiments that rely on Evidential to filter the data, your application sends each participant's filter
 values when it asks for an assignment. Choose filter fields your application will know at the time the intervention
-is delivered.
+is delivered. See [Online A/B](/concepts/experiment-design-types/#online-ab).
 :::
 
 Store each filter field in one canonical form. The example table above stores countries as standard two-letter
 country codes, because a country's name can be written several ways, such as Türkiye and Turkey.
+
+#### How Filters Match
+
+- **Is one of** and **is not one of** compare a field to a list of values. Text matches are exact and case-sensitive,
+  with no partial or wildcard matching. For yes/no fields, the choices are **is** and **is not**.
+- **Between** works on numbers, dates, and timestamps, and includes both end values. You can leave one end open, such
+  as "on or after January 1".
+- **Empty values** (NULL, not blank text) are left out by **is one of** and **between** unless you add **OR NULL**.
+  **Is not one of** keeps them by default; add **OR NULL** to exclude them too.
+- **Dates and times** are in UTC.
+- **Multiple filters** combine with "and": a participant must match all of them. You can't create "this or that"
+  conditions across different fields.
 
 ### Strata
 

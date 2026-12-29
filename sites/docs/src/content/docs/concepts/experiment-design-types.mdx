@@ -50,7 +50,8 @@ Every frequentist design:
   that describe each participant (such as income, age, or location) also come from columns in this table.
 - **Uses filters to target eligible participants.** Filters on your table's columns limit an
   experiment to the participants you want, for example *country is Kenya* or *signed up after January
-  1*. A participant must match every filter on the experiment.
+  1*. A participant must match every filter on the experiment. See
+  [Filters](/concepts/participant-table-design/#filters) for how matching works.
 - **Pulls outcomes from your warehouse.** Evidential reads metric values for assigned participants directly from your
   data warehouse and compares each arm against the control arm.
 - **Has sticky assignments.** Once a participant is assigned to an arm, repeat requests always return the same arm, even
@@ -65,6 +66,9 @@ when you create the experiment.
 - **Sample size.** Before you launch, Evidential uses your existing data to help you choose how many participants to
   include, or see how small an effect you can reliably detect with the participants who match your filters.
   Evidential then draws your sample at random from those eligible.
+- **Filters apply when you create the experiment.** Evidential checks your participant table at that moment to decide
+  who can be selected. People who match later aren't added, participants who stop matching stay in the experiment, and
+  changing filters requires a new experiment.
 - **Getting assignments.** Download the full list as a CSV, fetch them all through the API, or look
   up one participant at a time on demand.
 
@@ -89,44 +93,16 @@ first time your app requests an assignment, using the split you set. You don't p
 
 - **Individual assignment only.** Participants are assigned independently as they arrive. There is no sample-size
   check before launch, and no whole-group (cluster) assignment.
+- **Filters apply when a participant arrives.** Evidential can't look up a new participant in your warehouse, so your
+  app sends a value for every filtered column with the assignment request. A missing value counts as empty.
+  Participants who match are assigned an arm, and stay enrolled if their details change. For those who don't match, no
+  arm is returned and they aren't enrolled.
 
-<Accordion id="how-filters-work-preassigned-vs-online">
-<AccordionTrigger class="text-lg font-semibold">How Filters Work: Preassigned vs Online</AccordionTrigger>
-<AccordionContent class="[&>div>div]:text-base/[1.375rem]">
-
-Each filter compares one column to one or more values. You can check if that attribute **is one of**
-a list of values, **is not one of** them, or when comparing numbers or dates, if it falls
-**between** two values. The two frequentist designs apply the same filters in different ways.
-
-**Preassigned A/B** applies filters to your participant table during **sample size planning** (so estimates reflect
-only matching participants) and when you **create the experiment** (to decide who can be selected). Eligibility is
-decided once, from the data in your warehouse at that moment: people who match later aren't added, participants who
-stop matching stay in the experiment, and changing filters requires a new experiment.
-
-**Online A/B** can't look up a new participant in your warehouse when they arrive. Instead, your app sends the
-participant's details along with the assignment request, and Evidential checks them against your filters:
-
-- If the details match, the participant is assigned an arm. Once enrolled, they aren't removed if their details change.
-- If they don't match, no arm is returned and the participant isn't enrolled.
-
-To have filters applied, your app must use the assignment request that includes participant details
-and send a value for every filtered column. A missing value counts as empty. A request without
-participant details assigns the participant regardless of your filters. See [Integrate
-Evidential with Your Application](/guides/integrate-with-the-api/).
-
-#### Limitations
-
-- Filters can only use columns in the experiment's participant table.
-- Filters combine with "and". You can't create "this or that" conditions across different columns.
-- Text matches are exact and case-sensitive. There's no partial or wildcard matching.
-- **Between** works only with numbers and dates, and includes both end values. You can leave one end open, such as
-  "on or after January 1".
-- Empty values (NULL, not blank text) are handled explicitly. **Is one of** and **between** leave them out unless you
-  add **OR NULL**. **Is not one of** keeps them by default; add **OR NULL** to exclude them too.
-- Dates and times are in UTC.
-
-</AccordionContent>
-</Accordion>
+:::caution[Requests without participant details skip your filters]
+If your app requests an assignment without participant details, Evidential assigns the participant regardless of your
+filters. To apply them, use the assignment request that includes participant details. See [Integrate Evidential with
+Your Application](/guides/integrate-with-the-api/).
+:::
 
 ## Bayesian Designs
 
