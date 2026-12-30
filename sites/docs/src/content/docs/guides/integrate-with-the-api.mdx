@@ -107,7 +107,7 @@ sequenceDiagram
    - For an **Online A/B experiment with filters**, call
      [`POST /v1/experiments/{experiment_id}/assignments/{participant_id}/assign_with_filters`](/api/assignments/assign-with-filters/)
      with the participant's fields so Evidential checks eligibility before assigning. See
-     [how filters work](/concepts/experiment-design-types/#how-filters-work-preassigned-vs-online).
+     [how Online A/B applies filters](/concepts/experiment-design-types/#online-ab).
    - For a **Contextual Multi-armed Bandit**, call
      [`POST /v1/experiments/{experiment_id}/assignments/{participant_id}/assign_cmab`](/api/assignments/assign-cmab/)
      with the participant's context values.
